@@ -76,6 +76,7 @@ abbr.badge{display:block; width:100%; text-align:center; background:var(--theme)
 .btn:hover{color:var(--theme); border-color:var(--theme); text-decoration:none}
 .stars{font-size:.8rem; color:var(--light); margin-left:.4rem; white-space:nowrap}
 .more{margin-top:-.4rem}
+.pubnote{margin:-.3rem 0 .9rem; font-size:.82rem; color:var(--light)}
 
 /* ---------- contact, research figure, scrolling news ---------- */
 .contact{margin:0 0 1rem}
