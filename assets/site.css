@@ -88,6 +88,13 @@ abbr.badge{display:block; width:100%; text-align:center; background:var(--theme)
 .news.scroll::-webkit-scrollbar{width:6px}
 .news.scroll::-webkit-scrollbar-thumb{background:#55555a; border-radius:3px}
 
+/* ---------- education box ---------- */
+.edu{background:var(--card); border:1px solid var(--divider); border-radius:8px; padding:.7rem 1.1rem}
+.edu table{width:100%; border-collapse:collapse}
+.edu th{width:20%; text-align:left; font-weight:700; vertical-align:top; padding:.35rem .3rem .35rem 0; white-space:nowrap}
+.edu td{padding:.35rem .3rem}
+.edu .note{color:var(--light); font-size:.92rem}
+
 footer{margin-top:3rem; border-top:1px solid var(--divider); color:var(--light); font-size:.9rem; padding:1rem 0 1.5rem}
 
 @media (max-width:576px){
@@ -97,5 +104,6 @@ footer{margin-top:3rem; border-top:1px solid var(--divider); color:var(--light);
   ol.bibliography li{flex-direction:column; gap:.6rem}
   .col-abbr{flex-basis:auto; max-width:none; width:55%}
   .news th{width:auto; white-space:normal; padding-right:.6rem}
+  .edu th{width:auto; padding-right:.8rem}
   .social a{font-size:1.4rem; margin-right:.4rem}
 }
