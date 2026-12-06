@@ -49,472 +49,190 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,300;0,400;0,500;0,700;1,300;1,400&display=swap" rel="stylesheet">
-
-<style>
-  :root{
-    --fg:#000; --muted:#666; --link:#1772d0; --link-hover:#f09228;
-    --rule:#ececec; --accent:#c20000;
-  }
-  html{color-scheme:light; -webkit-text-size-adjust:100%}
-  *{box-sizing:border-box}
-
-  body{
-    margin:0; background:#fff; color:var(--fg);
-    font-family:'Roboto',Helvetica,Arial,"PingFang SC","Microsoft YaHei",sans-serif;
-    font-size:14px; font-weight:300; line-height:1.62;
-    -webkit-font-smoothing:antialiased;
-  }
-  strong,b{font-weight:500}
-  em,i{font-weight:300}
-  a{color:var(--link); text-decoration:none}
-  a:hover,a:focus{color:var(--link-hover); text-decoration:none}
-
-  .wrap{max-width:830px; margin:0 auto; padding:36px 20px 40px}
-  section{margin-top:34px}
-  h2{
-    font-size:22px; font-weight:400; margin:0 0 10px; padding-bottom:6px;
-    border-bottom:1px solid var(--rule); letter-spacing:-.01em;
-  }
-  p{margin:0 0 10px}
-
-  /* ---------- Header ---------- */
-  .head{display:flex; gap:34px; align-items:center}
-  .head .info{flex:1 1 auto; min-width:0}
-  .head .photo{flex:0 0 190px}
-  .head .photo img{width:190px; height:auto; display:block; border-radius:4px}
-  .name{font-size:32px; font-weight:400; margin:0; letter-spacing:-.015em}
-  .name .aff{font-weight:300; color:var(--muted); font-size:20px; margin-left:8px; white-space:nowrap}
-  .role{margin:2px 0 10px; color:var(--muted); font-size:14px}
-  .links{margin:12px 0 0; font-size:14px}
-  .links .sep{color:#c9c9c9; margin:0 6px}
-
-  /* ---------- Bio ---------- */
-  .threads{margin:8px 0 0; padding-left:20px}
-  .threads li{margin:6px 0}
-  .threads .rel{color:var(--muted); font-size:13px}
-
-  .overview{margin:12px 0 4px}
-  .overview img{width:100%; height:auto; display:block; border:1px solid var(--rule); border-radius:6px}
-  .overview figcaption{font-size:13px; color:var(--muted); margin-top:6px; text-align:center}
-  /* ---------- Research pillars (Jiayuan Mao-style) ---------- */
-  .pillar{margin:14px 0 0; padding:12px 16px 12px; border-left:4px solid var(--c); background:#fafafa; border-radius:0 6px 6px 0}
-  .pillar-title{font-size:16px; font-weight:500; color:var(--c)}
-  .qs{margin:6px 0 4px; padding-left:20px; font-style:italic}
-  .qs li{margin:3px 0}
-  .pillar details{margin:4px 0 0}
-  .pillar summary{cursor:pointer; color:var(--link); font-size:13px; list-style:none; display:inline-block}
-  .pillar summary::-webkit-details-marker{display:none}
-  .pillar summary::before{content:"\25B8 "}
-  .pillar details[open] summary::before{content:"\25BE "}
-  .pillar summary .hide,.pillar details[open] summary .show{display:none}
-  .pillar details[open] summary .hide{display:inline}
-  .area{display:flex; gap:12px; margin:8px 0 0; font-size:13px}
-  .area-name{flex:0 0 220px; font-weight:500}
-  .area-papers a+a::before{content:" · "; color:#bbb}
-  .tags{margin-top:8px; display:flex; flex-wrap:wrap; gap:6px}
-  .tags span{font-size:12px; padding:1px 10px; border-radius:11px; color:var(--c); border:1px solid var(--c); background:#fff}
-
-  /* ---------- News ---------- */
-  .news{list-style:none; margin:0; padding:0 10px 0 0; max-height:215px; overflow-y:auto;
-    overscroll-behavior:contain; scrollbar-width:thin; scrollbar-color:#d0d0d0 transparent}
-  .news::-webkit-scrollbar{width:6px}
-  .news::-webkit-scrollbar-track{background:transparent}
-  .news::-webkit-scrollbar-thumb{background:#d0d0d0; border-radius:3px}
-  .news::-webkit-scrollbar-thumb:hover{background:#b4b4b4}
-  .news li{padding:3px 0}
-  .news .date{display:inline-block; min-width:78px; padding-right:8px; font-weight:500}
-  .news .hl{color:var(--accent); font-weight:500}
-  .more{font-size:13px}
-
-  /* ---------- Publications ---------- */
-  .pub{display:flex; gap:20px; padding:14px 0; align-items:flex-start}
-  .thumb{
-    position:relative; flex:0 0 170px; height:126px; border-radius:4px; overflow:hidden;
-    display:flex; align-items:center; justify-content:center; text-decoration:none;
-    background:linear-gradient(135deg,var(--g1,#334155),var(--g2,#64748b));
-  }
-  .thumb img,.thumb video{position:absolute; inset:0; width:100%; height:100%; object-fit:cover}
-  .thumb .tv{color:#fff; font-weight:500; font-size:13px; text-align:center; line-height:1.25;
-    text-shadow:0 1px 6px rgba(0,0,0,.35); padding:0 6px}
-  .pub-body{flex:1 1 auto; min-width:0}
-  .pub .title{font-size:14px; font-weight:700}
-  .pub .title a{color:var(--link)}
-  .pub .authors{font-size:14px}
-  .pub .meta{font-size:14px}
-  .pub .links-row{font-size:14px; margin-top:1px}
-  .pub .venue{font-style:italic}
-  .pub .venue b{font-style:normal; font-weight:500}
-  .pub .desc{color:#555; font-size:13px; line-height:1.5; margin-top:3px}
-  .eq{color:var(--muted)}
-  .legend{color:var(--muted); font-size:13px; margin:-2px 0 6px}
-
-  /* selected papers, jonbarron.info-style highlight */
-  .pub.hl{background:#ffffd0; border-radius:5px; padding-left:12px; padding-right:12px; margin:0 -12px}
-
-  /* ---------- Impact badges ---------- */
-  .links-row .badge{margin-left:8px}
-  .badge{
-    display:inline-block; font-size:11px; font-weight:500; line-height:1.8;
-    padding:0 8px; border-radius:11px; white-space:nowrap;
-  }
-  .badge:hover{color:inherit}
-  .badge.star{background:#fff7e8; color:#b45309; border:1px solid #f6dcae}
-
-  /* ---------- Lists ---------- */
-  .svc{list-style:none; margin:0; padding:0}
-  .svc li{padding:3px 0}
-  .svc .k{display:inline-block; min-width:170px; padding-right:14px; font-weight:500}
-
-  footer{margin-top:36px; padding-top:12px; border-top:1px solid var(--rule);
-    color:var(--muted); font-size:13px; display:flex; justify-content:space-between; gap:12px}
-
-  @media (max-width:640px){
-    .head{flex-direction:column-reverse; gap:16px; text-align:center}
-    .head .photo{flex-basis:auto}
-    .name .aff{display:block; margin:2px 0 0; font-size:18px}
-    .links .sep{margin:0 4px}
-    .pub{flex-direction:column; gap:10px}
-    .thumb{flex-basis:auto; width:100%; height:170px}
-    .news .date{min-width:0; padding-right:6px}
-    .svc .k{min-width:0; display:block}
-    .area{flex-direction:column; gap:2px}
-    .area-name{flex-basis:auto}
-    footer{flex-direction:column; text-align:center}
-  }
-</style>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.5.2/css/all.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/academicons@1.9.5/css/academicons.min.css">
+<link rel="stylesheet" href="/assets/site.css?v=1">
 </head>
 <body>
-<div class="wrap">
 
-  <!-- ==================== HEADER ==================== -->
-  <header class="head">
-    <div class="info">
-      <h1 class="name">Yu Qi <span class="aff">Northeastern University</span></h1>
-      <p class="role">Ph.D. Student in Computer Science</p>
-      <p>
-        I am a rising fourth-year CS Ph.D. student at
-        <a href="https://www.northeastern.edu" target="_blank" rel="noopener">Northeastern University</a>,
-        advised by Prof. Lawson L. S. Wong. Before that, I received my B.S. in Computer Science from
-        <a href="https://english.pku.edu.cn/" target="_blank" rel="noopener">Peking University</a> in the year of 2023.
-      </p>
-      <p class="links">
-        <a href="mailto:qi.yu2@northeastern.edu">Email</a><span class="sep">|</span>
-        <a href="https://scholar.google.com/citations?user=UZSbtlsAAAAJ&hl=en" target="_blank" rel="noopener">Google Scholar</a><span class="sep">|</span>
-        <a href="https://github.com/yqi19" target="_blank" rel="noopener">GitHub</a><span class="sep">|</span>
-        <a href="https://huggingface.co/yqi19" target="_blank" rel="noopener">Hugging Face</a>
-      </p>
+<header>
+  <nav class="navbar">
+    <div class="container">
+      <div class="social">
+        <a href="mailto:qi.yu2@northeastern.edu" title="Email"><i class="fa-solid fa-envelope"></i></a>
+        <a href="https://scholar.google.com/citations?user=UZSbtlsAAAAJ&hl=en" title="Google Scholar" target="_blank" rel="noopener"><i class="ai ai-google-scholar"></i></a>
+        <a href="https://github.com/yqi19" title="GitHub" target="_blank" rel="noopener"><i class="fa-brands fa-github"></i></a>
+        <a href="https://www.linkedin.com/in/yu-qi-66668b263/" title="LinkedIn" target="_blank" rel="noopener"><i class="fa-brands fa-linkedin"></i></a>
+        <a href="https://huggingface.co/yqi19" title="Hugging Face" target="_blank" rel="noopener" class="hf">🤗</a>
+      </div>
+      <ul class="nav"><li><a class="nav-link active" href="/">about</a></li><li><a class="nav-link" href="/publications/">publications</a></li></ul>
     </div>
-    <div class="photo">
-            <img src="assets/profile.jpg" alt="Yu Qi" onerror="this.parentNode.remove()">
-    </div>
+  </nav>
+</header>
+
+<div class="container main" role="main">
+  <header class="post-header">
+    <h1 class="post-title"><span class="bold">Yu</span> Qi</h1>
+    <p class="desc">Ph.D. student in Computer Science at Northeastern University.</p>
   </header>
 
-  <!-- ==================== RESEARCH ==================== -->
-  <section id="about">
-    <h2>Research</h2>
-    <p>My research focuses on <b>efficient scaling</b> of robot learning: what kind of data we need, and how to
-      use it so that policies generalize better. This includes <b>post-training</b>, <b>policy adaptation</b>,
-      and <b>skill learning</b>.</p>
+  <article>
+    <div class="profile">
+      <img src="/assets/profile.jpg" alt="Yu Qi" onerror="this.parentNode.remove()">
+    </div>
 
-    <figure class="overview">
-      <a href="assets/research-overview.jpg?v=2" target="_blank" rel="noopener"><img src="assets/research-overview.jpg?v=2" alt="Research overview: a data loop for efficient scaling of robot learning. Evaluate with benchmarks and judges, diagnose gaps and biases, collect targeted data, and post-train the policy or world model. Left: work on what data to collect and how to measure it. Right: work on post-training, adaptation, and skills." loading="lazy"></a>
-      <figcaption>Two threads around one loop: measure what is missing, collect it, and post-train on it. <a href="assets/research-overview.jpg?v=2" target="_blank" rel="noopener">View full figure</a></figcaption>
-    </figure>
+    <div class="clearfix">
+      <p>I am currently a fourth-year CS Ph.D. student at
+        <a href="https://www.khoury.northeastern.edu/" target="_blank" rel="noopener">Northeastern University</a>,
+        advised by Prof. <a href="https://www.khoury.northeastern.edu/people/lawson-wong/" target="_blank" rel="noopener">Lawson L. S. Wong</a>.</p>
 
-    <div class="pillar" style="--c:#0f766e">
-      <div class="pillar-title">Data: What to Collect and How to Measure It</div>
-      <ul class="qs">
-        <li>What kind of data actually drives generalization, and which hidden biases in the data hold it back?</li>
-        <li>How should we evaluate policies and foundation models so that the evaluation tells us what data to collect next?</li>
+      <p>Previously, I received my B.S. in Computer Science from
+        <a href="https://english.pku.edu.cn/" target="_blank" rel="noopener">Peking University</a> in 2023.</p>
+
+      <p>My research interests lie in the <b>efficient scaling</b> of robot learning: what kind of data we need,
+        and how to use it so that policies generalize better. Currently, I'm particularly interested in:</p>
+      <ul>
+        <li>Understanding what kind of data actually drives generalization and which hidden biases in the data hold it back,
+          and evaluating policies and foundation models so that the evaluation tells us what data to collect next
+          (data collection, bias-aware evaluation, embodied benchmarks);</li>
+        <li>Post-training pre-trained policies and world models with SFT and RL, so that a small amount of data goes a long way
+          (post-training, policy adaptation);</li>
+        <li>Structures such as equivariance, object-centric skills, and action representations that let each demonstration
+          generalize further (skill learning).</li>
       </ul>
-      <details>
-        <summary><span class="show">Show</span><span class="hide">Hide</span> Work on Data</summary>
-        <div class="area"><div class="area-name">Bias-Aware Evaluation &amp; Data Collection</div><div class="area-papers"><a href="https://arxiv.org/abs/2607.21582" target="_blank" rel="noopener">Scale Up Strategically</a><a href="https://arxiv.org/abs/2504.06961" target="_blank" rel="noopener">Two by Two</a></div></div>
-        <div class="area"><div class="area-name">Evaluating Embodied Foundation Models</div><div class="area-papers"><a href="https://arxiv.org/abs/2510.08759" target="_blank" rel="noopener">BEAR</a><a href="https://arxiv.org/abs/2610.27782" target="_blank" rel="noopener">RoboJudge</a><a href="https://arxiv.org/abs/2502.09621" target="_blank" rel="noopener">MME-CoT</a><a href="https://arxiv.org/abs/2510.26802" target="_blank" rel="noopener">MME-CoF</a><a href="https://arxiv.org/abs/2603.20194" target="_blank" rel="noopener">MME-CoF-Pro</a></div></div>
-      </details>
-      <div class="tags"><span>Data Collection</span><span>Bias-Aware Evaluation</span><span>Embodied Benchmarks</span></div>
     </div>
 
-    <div class="pillar" style="--c:#4f46e5">
-      <div class="pillar-title">Using Data: Post-Training, Adaptation, and Skills</div>
-      <ul class="qs">
-        <li>How can we post-train pre-trained policies and world models (SFT, RL) so that a small amount of data goes a long way?</li>
-        <li>Which structures (equivariance, object-centric skills, action representations) let each demonstration generalize further?</li>
-      </ul>
-      <details>
-        <summary><span class="show">Show</span><span class="hide">Hide</span> Work on Using Data</summary>
-        <div class="area"><div class="area-name">Post-Training &amp; Policy Adaptation</div><div class="area-papers"><a href="https://arxiv.org/abs/2606.17906" target="_blank" rel="noopener">WAM-RL</a><a href="https://arxiv.org/abs/2511.07381" target="_blank" rel="noopener">EquiTac</a></div></div>
-        <div class="area"><div class="area-name">Skill Learning</div><div class="area-papers"><a href="https://arxiv.org/abs/2510.21121" target="_blank" rel="noopener">GSL</a><a href="https://arxiv.org/abs/2504.06961" target="_blank" rel="noopener">Two by Two</a><a href="https://arxiv.org/abs/2407.11298" target="_blank" rel="noopener">ThinkGrasp</a></div></div>
-        <div class="area"><div class="area-name">Structured Policy Representations</div><div class="area-papers"><a href="https://arxiv.org/abs/2505.21351" target="_blank" rel="noopener">EquAct</a><a href="https://arxiv.org/abs/2607.10706" target="_blank" rel="noopener">Action Map Policy</a><a href="https://arxiv.org/abs/2607.11167" target="_blank" rel="noopener">Pix2Act</a></div></div>
-      </details>
-      <div class="tags"><span>Post-Training</span><span>Policy Adaptation</span><span>Skill Learning</span></div>
-    </div>
-  </section>
-
-  <!-- ==================== NEWS ==================== -->
-  <section id="news">
-    <h2>News</h2>
-    <ul class="news">
-      <!-- TODO: fill in exact months -->
-      <li><span class="date">2026</span>🎉 <b>Scale Up Strategically</b> accepted to <span class="hl">CoRL 2026</span>.</li>
-      <li><span class="date">2026</span>🎉 Our workshop <a href="https://actiongapworkshop.github.io/" target="_blank" rel="noopener"><b>G2A: From Generative Models to Robot Actions</b></a> is accepted at <span class="hl">CoRL 2026</span>.</li>
-      <li><span class="date">2026</span>🎉 <b>MME-CoF-Pro</b> accepted to <span class="hl">ECCV 2026</span>.</li>
-      <li><span class="date">2026</span>🎉 <b>BEAR</b> accepted to <span class="hl">ICML 2026</span>.</li>
-      <li><span class="date">2026</span>🎉 <b>MME-CoF</b> accepted to <span class="hl">CVPR 2026</span> (Findings).</li>
-      <li><span class="date">2026</span>🎉 <b>EquAct</b> accepted to <span class="hl">ICLR 2026</span>.</li>
-      <li><span class="date">2025</span>🎉 <b>EquiTac</b> and <b>GSL</b> accepted to <span class="hl">IEEE RA-L</span>.</li>
-      <li><span class="date">2025</span>🎉 <b>MME-CoT</b> accepted to <span class="hl">ICML 2025</span>; <b>Two by Two</b> accepted to <span class="hl">CVPR 2025</span>.</li>
-      <li><span class="date">2024</span>🎉 <b>ThinkGrasp</b> accepted to <span class="hl">CoRL 2024</span>.</li>
-      <li><span class="date">2023</span>Started my Ph.D. at <a href="https://www.northeastern.edu" target="_blank" rel="noopener">Northeastern University</a>.</li>
-      <li><span class="date">2019</span>Started my bachelor at <a href="https://english.pku.edu.cn/" target="_blank" rel="noopener">Peking University</a>, where dream begins.</li>
-    </ul>
-  </section>
-
-  <!-- ==================== PUBLICATIONS ==================== -->
-  <section id="publications">
-    <h2>Selected Publications</h2>
-    <p class="legend">Full list on
-      <a href="https://scholar.google.com/citations?user=UZSbtlsAAAAJ&hl=en" target="_blank" rel="noopener">Google Scholar</a>.</p>
-
-    <div class="pub hl">
-      <a class="thumb" style="--g1:#b45309;--g2:#f59e0b" href="https://arxiv.org/abs/2610.27782" target="_blank" rel="noopener">
-        <img src="assets/pubs/robojudge.gif" alt="" loading="lazy" onerror="this.remove()">
-        <span class="tv">arXiv<br>2026</span>
-      </a>
-      <div class="pub-body">
-        <div class="title"><a href="https://arxiv.org/abs/2610.27782" target="_blank" rel="noopener">RoboJudge: Multimodal Language Models as Judges for Embodied Video Generation</a></div>
-        <div class="authors">S. Ma<span class="eq">*</span>, <b>Yu Qi</b><span class="eq">*</span>, C. Ye, R. Peng, X. Xu, Z. Lin, Z. Cai, Y. Huang, W. Liu, S. Wang, Y. Wen</div>
-        <div class="meta"><span class="venue">arXiv preprint</span>, 2026</div>
-        <div class="meta"><b style="color:var(--accent)">Oral</b> at TAG / G2A Workshop at CoRL 2026</div>
-        <div class="links-row"><a href="https://arxiv.org/abs/2610.27782" target="_blank" rel="noopener">paper</a> |
-          <a href="https://spherelab.ai/RoboJudge" target="_blank" rel="noopener">project page</a></div>
-        <div class="desc">A benchmark, training set, and 9B judge model for scoring generated embodied videos on physical plausibility and instruction alignment. RoboJudge-9B reaches 0.719 Pearson correlation with human ratings, ahead of 29 MLLM judges.</div>
-      </div>
+    <h2>news</h2>
+    <div class="news">
+      <table>
+        <tr><th scope="row">2026</th><td>🎉 <b>Scale Up Strategically</b> accepted to <b>CoRL 2026</b>.</td></tr>
+        <tr><th scope="row">2026</th><td>🎉 Our workshop <a href="https://actiongapworkshop.github.io/" target="_blank" rel="noopener"><b>G2A: From Generative Models to Robot Actions</b></a> is accepted at <b>CoRL 2026</b>.</td></tr>
+        <tr><th scope="row">2026</th><td>🎉 <b>MME-CoF-Pro</b> accepted to <b>ECCV 2026</b>.</td></tr>
+        <tr><th scope="row">2026</th><td>🎉 <b>BEAR</b> accepted to <b>ICML 2026</b>.</td></tr>
+        <tr><th scope="row">2026</th><td>🎉 <b>MME-CoF</b> accepted to <b>CVPR 2026</b> (Findings).</td></tr>
+        <tr><th scope="row">2026</th><td>🎉 <b>EquAct</b> accepted to <b>ICLR 2026</b>.</td></tr>
+        <tr><th scope="row">2025</th><td>🎉 <b>EquiTac</b> and <b>GSL</b> accepted to <b>IEEE RA-L</b>.</td></tr>
+        <tr><th scope="row">2025</th><td>🎉 <b>MME-CoT</b> accepted to <b>ICML 2025</b>; <b>Two by Two</b> accepted to <b>CVPR 2025</b>.</td></tr>
+        <tr><th scope="row">2024</th><td>🎉 <b>ThinkGrasp</b> accepted to <b>CoRL 2024</b>.</td></tr>
+        <tr><th scope="row">2023</th><td>Started my Ph.D. at <a href="https://www.northeastern.edu" target="_blank" rel="noopener">Northeastern University</a>.</td></tr>
+        <tr><th scope="row">2019</th><td>Started my bachelor at <a href="https://english.pku.edu.cn/" target="_blank" rel="noopener">Peking University</a>, where dream begins.</td></tr>
+      </table>
     </div>
 
-    <div class="pub hl">
-      <a class="thumb" style="--g1:#0f766e;--g2:#22c55e" href="https://arxiv.org/abs/2607.21582" target="_blank" rel="noopener">
-        <img src="assets/pubs/scaleup.gif?v=2" alt="" loading="lazy" onerror="this.remove()">
-        <span class="tv">CoRL<br>2026</span>
-      </a>
-      <div class="pub-body">
-        <div class="title"><a href="https://arxiv.org/abs/2607.21582" target="_blank" rel="noopener">Scale Up Strategically: Learning Compositional Generalization via Bias-Aware Evaluation and Data Collection for Robotic Manipulation</a></div>
-        <div class="authors"><b>Yu Qi</b>, Z. Ye, X. Xu, Y. Lu, A. Sandhu, B. Hu, H. Huang, J. Tremblay, L. L. S. Wong</div>
-        <div class="meta"><span class="venue">Conference on Robot Learning (<b>CoRL</b>)</span>, 2026</div>
-        <div class="links-row"><a href="https://arxiv.org/abs/2607.21582" target="_blank" rel="noopener">paper</a> |
-          <a href="scale-up-strategically/">project page</a></div>
-        <div class="desc">A diagnostic framework and post-training data-collection recipe for compositional generalization, attributing policy shortcuts to individual instruction factors such as color, verb, object, and spatial relation.</div>
-      </div>
+    <h2><a href="/publications/">selected publications</a></h2>
+    <ol class="bibliography">
+      <li>
+        <div class="col-abbr">
+          <abbr class="badge">arXiv</abbr>
+          <a href="https://arxiv.org/abs/2610.27782" target="_blank" rel="noopener"><img class="preview" src="/assets/pubs/robojudge.gif" alt="" loading="lazy" onerror="this.remove()"></a>
+        </div>
+        <div class="col-body">
+          <div class="title">RoboJudge: Multimodal Language Models as Judges for Embodied Video Generation</div>
+          <div class="author">S. Ma<sup>*</sup>, <em class="me">Yu Qi</em><sup>*</sup>, C. Ye, R. Peng, X. Xu, Z. Lin, Z. Cai, Y. Huang, W. Liu, S. Wang, Y. Wen</div>
+          <div class="periodical"><em>arXiv preprint</em>, 2026</div>
+          <div class="periodical note"><b style="color:var(--highlight)">Oral</b> at TAG / G2A Workshop at CoRL 2026</div>
+          <div class="abstract">A benchmark, training set, and 9B judge model for scoring generated embodied videos on physical plausibility and instruction alignment. RoboJudge-9B reaches 0.719 Pearson correlation with human ratings, ahead of 29 MLLM judges.</div>
+          <div class="links"><a class="btn" href="https://arxiv.org/abs/2610.27782" target="_blank" rel="noopener">Paper</a> <a class="btn" href="https://spherelab.ai/RoboJudge" target="_blank" rel="noopener">Website</a></div>
+        </div>
+      </li>
+      <li>
+        <div class="col-abbr">
+          <abbr class="badge">CoRL</abbr>
+          <a href="https://arxiv.org/abs/2607.21582" target="_blank" rel="noopener"><img class="preview" src="/assets/pubs/scaleup.gif?v=2" alt="" loading="lazy" onerror="this.remove()"></a>
+        </div>
+        <div class="col-body">
+          <div class="title">Scale Up Strategically: Learning Compositional Generalization via Bias-Aware Evaluation and Data Collection for Robotic Manipulation</div>
+          <div class="author"><em class="me">Yu Qi</em>, Z. Ye, X. Xu, Y. Lu, A. Sandhu, B. Hu, H. Huang, J. Tremblay, L. L. S. Wong</div>
+          <div class="periodical"><em>Conference on Robot Learning (<b>CoRL</b>)</em>, 2026</div>
+          <div class="abstract">A diagnostic framework and post-training data-collection recipe for compositional generalization, attributing policy shortcuts to individual instruction factors such as color, verb, object, and spatial relation.</div>
+          <div class="links"><a class="btn" href="https://arxiv.org/abs/2607.21582" target="_blank" rel="noopener">Paper</a> <a class="btn" href="/scale-up-strategically/">Website</a></div>
+        </div>
+      </li>
+      <li>
+        <div class="col-abbr">
+          <abbr class="badge">ICML</abbr>
+          <a href="https://arxiv.org/abs/2510.08759" target="_blank" rel="noopener"><img class="preview" src="/assets/pubs/bear.jpg" alt="" loading="lazy" onerror="this.remove()"></a>
+        </div>
+        <div class="col-body">
+          <div class="title">BEAR: Dissecting Embodied Abilities in Multimodal Language Models through Skill-level Evaluation and Diagnosis</div>
+          <div class="author"><em class="me">Yu Qi</em><sup>*</sup>, H. Zhao<sup>*</sup>, Z. Guo<sup>*</sup>, S. Ma, Z. Chen, Y. Han, R. Zhang, Z. Lin, Y. Zhu, S. Xin, <em>et al.</em></div>
+          <div class="periodical"><em>International Conference on Machine Learning (<b>ICML</b>)</em>, 2026</div>
+          <div class="abstract">A skill-level embodied benchmark, plus BEAR-Agent, an embodied agent that calls visual and spatial reasoning tools — drawing on its own observations — to solve embodied tasks.</div>
+          <div class="links"><a class="btn" href="https://arxiv.org/abs/2510.08759" target="_blank" rel="noopener">Paper</a> <a class="btn" href="https://bear-official66.github.io/" target="_blank" rel="noopener">Website</a> <a class="btn" href="https://github.com/yqi19/BEAR-official" target="_blank" rel="noopener">Code</a> <a class="btn" href="https://huggingface.co/datasets/yqi19/BEAR-benchmark" target="_blank" rel="noopener">Dataset</a></div>
+        </div>
+      </li>
+      <li>
+        <div class="col-abbr">
+          <abbr class="badge">RA-L</abbr>
+          <a href="https://arxiv.org/abs/2510.21121" target="_blank" rel="noopener"><img class="preview" src="/assets/pubs/hierskill.jpg" alt="" loading="lazy" onerror="this.remove()"></a>
+        </div>
+        <div class="col-body">
+          <div class="title">GSL: Generalizable Hierarchical Skill Learning via Object-Centric Representation</div>
+          <div class="author">H. Zhao, <em class="me">Yu Qi</em>, B. Hu, Y. Zhu, Z. Chen, H. Tian, X. Zhu, O. Howell, H. Huang, <em>et al.</em></div>
+          <div class="periodical"><em>IEEE Robotics and Automation Letters (<b>RA-L</b>)</em>, 2025</div>
+          <div class="abstract">A hierarchical skill-learning framework that uses object-centric skills to connect a high-level vision-language model with low-level visuomotor policies.</div>
+          <div class="links"><a class="btn" href="https://arxiv.org/abs/2510.21121" target="_blank" rel="noopener">Paper</a> <a class="btn" href="https://codemasterzhao.github.io/GSL/" target="_blank" rel="noopener">Website</a> <a class="btn" href="https://github.com/codemasterzhao/Generalizable-Hierarchical-Skill-Learning-via-Object-Centric-Representation" target="_blank" rel="noopener">Code</a></div>
+        </div>
+      </li>
+      <li>
+        <div class="col-abbr">
+          <abbr class="badge">CVPR</abbr>
+          <a href="https://arxiv.org/abs/2504.06961" target="_blank" rel="noopener"><img class="preview" src="/assets/pubs/twobytwo.gif?v=3" alt="" loading="lazy" onerror="this.remove()"></a>
+        </div>
+        <div class="col-body">
+          <div class="title">Two by Two: Learning Multi-Task Pairwise Objects Assembly for Generalizable Robot Manipulation</div>
+          <div class="author"><em class="me">Yu Qi</em><sup>*</sup>, Y. Ju<sup>*</sup>, T. Wei, C. Chu, L. L. S. Wong, H. Xu</div>
+          <div class="periodical"><em>Conference on Computer Vision and Pattern Recognition (<b>CVPR</b>)</em>, 2025</div>
+          <div class="periodical note"><b style="color:var(--highlight)">Oral</b> at CVinW Workshop</div>
+          <div class="abstract">A large-scale dataset and multi-task policy for daily pairwise object assembly, covering everyday tasks such as plugging into sockets and arranging flowers in vases.</div>
+          <div class="links"><a class="btn" href="https://arxiv.org/abs/2504.06961" target="_blank" rel="noopener">Paper</a> <a class="btn" href="https://tea-lab.github.io/TwoByTwo/" target="_blank" rel="noopener">Website</a> <a class="btn" href="https://github.com/TEA-Lab/TwoByTwo" target="_blank" rel="noopener">Code</a> <a class="stars" href="https://github.com/TEA-Lab/TwoByTwo" target="_blank" rel="noopener">★ 63 GitHub stars</a></div>
+        </div>
+      </li>
+      <li>
+        <div class="col-abbr">
+          <abbr class="badge">ECCV</abbr>
+          <a href="https://arxiv.org/abs/2603.20194" target="_blank" rel="noopener"><img class="preview" src="/assets/pubs/mmecofpro.gif" alt="" loading="lazy" onerror="this.remove()"></a>
+        </div>
+        <div class="col-body">
+          <div class="title">MME-CoF-Pro: Evaluating Reasoning Coherence in Video Generative Models with Text and Visual Hints</div>
+          <div class="author"><em class="me">Yu Qi</em>, X. Xu, Z. Guo, S. Ma, R. Zhang, X. Chen, R. An, R. Xing, J. Zhang, H. Huang, P.-A. Heng, J. Tremblay, L. L. S. Wong</div>
+          <div class="periodical"><em>European Conference on Computer Vision (<b>ECCV</b>)</em>, 2026</div>
+          <div class="abstract">A video reasoning benchmark for reasoning coherence — whether generated events stay causally consistent across frames — evaluated with and without text and visual hints.</div>
+          <div class="links"><a class="btn" href="https://arxiv.org/abs/2603.20194" target="_blank" rel="noopener">Paper</a> <a class="btn" href="https://video-reasoning-coherence.github.io/" target="_blank" rel="noopener">Website</a> <a class="btn" href="https://github.com/yqi19/MME-CoF-Pro" target="_blank" rel="noopener">Code</a> <a class="btn" href="https://huggingface.co/datasets/yqi19/mme-cof-pro" target="_blank" rel="noopener">Dataset</a></div>
+        </div>
+      </li>
+      <li>
+        <div class="col-abbr">
+          <abbr class="badge">CVPR</abbr>
+          <a href="https://arxiv.org/abs/2510.26802" target="_blank" rel="noopener"><img class="preview" src="/assets/pubs/mmecof.gif" alt="" loading="lazy" onerror="this.remove()"></a>
+        </div>
+        <div class="col-body">
+          <div class="title">Are Video Models Ready as Zero-Shot Reasoners? An Empirical Study with the MME-CoF Benchmark</div>
+          <div class="author">Z. Guo<sup>*</sup>, X. Chen<sup>*</sup>, R. Zhang<sup>*</sup>, R. An<sup>*</sup>, <em class="me">Yu Qi</em><sup>*</sup>, D. Jiang, X. Li, M. Zhang, H. Li, <em>et al.</em></div>
+          <div class="periodical"><em>Conference on Computer Vision and Pattern Recognition (<b>CVPR</b>), Findings</em>, 2026</div>
+          <div class="abstract">A benchmark and empirical study of video generation models as zero-shot reasoners, spanning spatial, geometric, physical, temporal, and embodied reasoning.</div>
+          <div class="links"><a class="btn" href="https://arxiv.org/abs/2510.26802" target="_blank" rel="noopener">Paper</a> <a class="btn" href="https://video-cof.github.io/" target="_blank" rel="noopener">Website</a> <a class="btn" href="https://github.com/ZiyuGuo99/MME-CoF" target="_blank" rel="noopener">Code</a> <a class="btn" href="https://huggingface.co/datasets/ZiyuG/MME-CoF" target="_blank" rel="noopener">Dataset</a> <a class="stars" href="https://github.com/ZiyuGuo99/MME-CoF" target="_blank" rel="noopener">★ 88 GitHub stars</a></div>
+        </div>
+      </li>
+    </ol>
+    <p class="more">See the <a href="/publications/">full publication list</a> or <a href="https://scholar.google.com/citations?user=UZSbtlsAAAAJ&hl=en" target="_blank" rel="noopener">Google Scholar</a>.</p>
+
+    <h2>academic services</h2>
+    <div class="news">
+      <table>
+        <tr><th scope="row">Workshop Organizer</th><td><a href="https://actiongapworkshop.github.io/" target="_blank" rel="noopener">G2A: From Generative Models to Robot Actions</a>, CoRL 2026</td></tr>
+        <tr><th scope="row">Conference Reviewer</th><td>CVPR, ECCV, ICCV, ICLR, ICML, CoRL, NeurIPS, RSS, ICRA</td></tr>
+      </table>
     </div>
-
-    <div class="pub">
-      <a class="thumb" style="--g1:#1d4ed8;--g2:#3b82f6" href="https://arxiv.org/abs/2607.10706" target="_blank" rel="noopener">
-        <img src="assets/pubs/actionmap.gif?v=2" alt="" loading="lazy" onerror="this.remove()">
-        <span class="tv">arXiv<br>2026</span>
-      </a>
-      <div class="pub-body">
-        <div class="title"><a href="https://arxiv.org/abs/2607.10706" target="_blank" rel="noopener">Action Map Policy: Learning 3D Closed-loop Manipulation via Pixel Classification</a></div>
-        <div class="authors">H. Huang, Z. Ye, L. Zhao, B. Hu, M. Jia, <b>Yu Qi</b>, A. Agha, D. Wang, R. Platt, <em>et al.</em></div>
-        <div class="meta"><span class="venue">arXiv preprint</span>, 2026</div>
-        <div class="links-row"><a href="https://arxiv.org/abs/2607.10706" target="_blank" rel="noopener">paper</a> |
-          <a href="https://haojhuang.github.io/amp_page/" target="_blank" rel="noopener">project page</a></div>
-        <div class="desc">A 3D closed-loop manipulation policy that predicts actions as pixel classification over camera-plane action maps, avoiding the token explosion of discretized action spaces.</div>
-      </div>
-    </div>
-
-    <div class="pub">
-      <a class="thumb" style="--g1:#475569;--g2:#94a3b8" href="https://arxiv.org/abs/2606.17906" target="_blank" rel="noopener">
-        <img src="assets/pubs/wamrl.jpg" alt="" loading="lazy" onerror="this.remove()">
-        <span class="tv">CVPRW<br>2026</span>
-      </a>
-      <div class="pub-body">
-        <div class="title"><a href="https://arxiv.org/abs/2606.17906" target="_blank" rel="noopener">WAM-RL: World-Action Model Reinforcement Learning with Reconstruction Rewards and Online Video SFT</a></div>
-        <div class="authors">Z. Qian, X. Chi, <b>Yu Qi</b>, H. Li, Z.-Y. Chen, S. Zhang</div>
-        <div class="meta"><span class="venue">Conference on Computer Vision and Pattern Recognition (<b>CVPR</b>), Workshop</span>, 2026</div>
-        <div class="desc">A reinforcement learning framework that trains the world model and action model jointly through online interaction, pushing world-action policies beyond their demonstration data.</div>
-      </div>
-    </div>
-
-    <div class="pub">
-      <a class="thumb" style="--g1:#0369a1;--g2:#38bdf8" href="https://arxiv.org/abs/2505.21351" target="_blank" rel="noopener">
-        <img src="assets/pubs/equact.jpg" alt="" loading="lazy" onerror="this.remove()">
-        <span class="tv">ICLR<br>2026</span>
-      </a>
-      <div class="pub-body">
-        <div class="title"><a href="https://arxiv.org/abs/2505.21351" target="_blank" rel="noopener">EquAct: An SE(3)-Equivariant Multi-Task Transformer for 3D Robotic Manipulation</a></div>
-        <div class="authors">X. Zhu, <b>Yu Qi</b>, Y. Zhu, R. Walters, R. Platt</div>
-        <div class="meta"><span class="venue">International Conference on Learning Representations (<b>ICLR</b>)</span>, 2026</div>
-        <div class="links-row"><a href="https://arxiv.org/abs/2505.21351" target="_blank" rel="noopener">paper</a> |
-          <a href="https://github.com/ZXP-S-works/EquAct" target="_blank" rel="noopener">code</a></div>
-        <div class="desc">An SE(3)-equivariant multi-task transformer for language-conditioned 3D manipulation, guaranteeing that policy behavior stays consistent under rotations and translations of the scene.</div>
-      </div>
-    </div>
-
-    <div class="pub hl">
-      <a class="thumb" style="--g1:#be185d;--g2:#f472b6" href="https://arxiv.org/abs/2510.08759" target="_blank" rel="noopener">
-        <img src="assets/pubs/bear.jpg" alt="" loading="lazy" onerror="this.remove()">
-        <span class="tv">ICML<br>2026</span>
-      </a>
-      <div class="pub-body">
-        <div class="title"><a href="https://arxiv.org/abs/2510.08759" target="_blank" rel="noopener">BEAR: Dissecting Embodied Abilities in Multimodal Language Models through Skill-level Evaluation and Diagnosis</a></div>
-        <div class="authors"><b>Yu Qi</b><span class="eq">*</span>, H. Zhao<span class="eq">*</span>, Z. Guo<span class="eq">*</span>, S. Ma, Z. Chen, Y. Han, R. Zhang, Z. Lin, Y. Zhu, S. Xin, <em>et al.</em></div>
-        <div class="meta"><span class="venue">International Conference on Machine Learning (<b>ICML</b>)</span>, 2026</div>
-        <div class="links-row"><a href="https://arxiv.org/abs/2510.08759" target="_blank" rel="noopener">paper</a> |
-          <a href="https://bear-official66.github.io/" target="_blank" rel="noopener">project page</a> |
-          <a href="https://github.com/yqi19/BEAR-official" target="_blank" rel="noopener">code</a> |
-          <a href="https://huggingface.co/datasets/yqi19/BEAR-benchmark" target="_blank" rel="noopener">🤗 dataset</a></div>
-        <div class="desc">A skill-level embodied benchmark, plus BEAR-Agent, an embodied agent that calls visual and spatial reasoning tools — drawing on its own observations — to solve embodied tasks.</div>
-      </div>
-    </div>
-
-    <div class="pub">
-      <a class="thumb" style="--g1:#0e7490;--g2:#2dd4bf" href="https://arxiv.org/abs/2511.07381" target="_blank" rel="noopener">
-        <img src="assets/pubs/residual.jpg" alt="" loading="lazy" onerror="this.remove()">
-        <span class="tv">RA-L<br>2025</span>
-      </a>
-      <div class="pub-body">
-        <div class="title"><a href="https://arxiv.org/abs/2511.07381" target="_blank" rel="noopener">EquiTac: Residual Rotation Correction using Tactile Equivariance</a></div>
-        <div class="authors">Y. Zhu, Z. Ye, B. Hu, H. Zhao, <b>Yu Qi</b>, D. Wang, R. Platt</div>
-        <div class="meta"><span class="venue">IEEE Robotics and Automation Letters (<b>RA-L</b>)</span>, 2025</div>
-        <div class="desc">A visuotactile policy that predicts residual in-hand rotation with an SO(2)-equivariant network over surface normals reconstructed from tactile images.</div>
-      </div>
-    </div>
-
-    <div class="pub hl">
-      <a class="thumb" style="--g1:#15803d;--g2:#4ade80" href="https://arxiv.org/abs/2510.21121" target="_blank" rel="noopener">
-        <img src="assets/pubs/hierskill.jpg" alt="" loading="lazy" onerror="this.remove()">
-        <span class="tv">RA-L<br>2025</span>
-      </a>
-      <div class="pub-body">
-        <div class="title"><a href="https://arxiv.org/abs/2510.21121" target="_blank" rel="noopener">GSL: Generalizable Hierarchical Skill Learning via Object-Centric Representation</a></div>
-        <div class="authors">H. Zhao, <b>Yu Qi</b>, B. Hu, Y. Zhu, Z. Chen, H. Tian, X. Zhu, O. Howell, H. Huang, <em>et al.</em></div>
-        <div class="meta"><span class="venue">IEEE Robotics and Automation Letters (<b>RA-L</b>)</span>, 2025</div>
-        <div class="links-row"><a href="https://arxiv.org/abs/2510.21121" target="_blank" rel="noopener">paper</a> |
-          <a href="https://codemasterzhao.github.io/GSL/" target="_blank" rel="noopener">project page</a> |
-          <a href="https://github.com/codemasterzhao/Generalizable-Hierarchical-Skill-Learning-via-Object-Centric-Representation" target="_blank" rel="noopener">code</a></div>
-        <div class="desc">A hierarchical skill-learning framework that uses object-centric skills to connect a high-level vision-language model with low-level visuomotor policies.</div>
-      </div>
-    </div>
-
-    <div class="pub">
-      <a class="thumb" style="--g1:#7c3aed;--g2:#c084fc" href="https://arxiv.org/abs/2502.09621" target="_blank" rel="noopener">
-        <img src="assets/pubs/mmecot.jpg" alt="" loading="lazy" onerror="this.remove()">
-        <span class="tv">ICML<br>2025</span>
-      </a>
-      <div class="pub-body">
-        <div class="title"><a href="https://arxiv.org/abs/2502.09621" target="_blank" rel="noopener">MME-CoT: Benchmarking Chain-of-Thought in Large Multimodal Models for Reasoning Quality, Robustness, and Efficiency</a></div>
-        <div class="authors">D. Jiang, R. Zhang, Z. Guo, Y. Li, <b>Yu Qi</b>, X. Chen, L. Wang, J. Jin, C. Guo, S. Yan, <em>et al.</em></div>
-        <div class="meta"><span class="venue">International Conference on Machine Learning (<b>ICML</b>)</span>, 2025</div>
-        <div class="links-row"><a href="https://arxiv.org/abs/2502.09621" target="_blank" rel="noopener">paper</a> |
-          <a href="https://mmecot.github.io/" target="_blank" rel="noopener">project page</a> |
-          <a href="https://github.com/MME-Benchmarks/MME-CoT" target="_blank" rel="noopener">code</a> |
-          <a href="https://huggingface.co/datasets/CaraJ/MME-CoT" target="_blank" rel="noopener">🤗 dataset</a>
-          <a class="badge star" href="https://github.com/MME-Benchmarks/MME-CoT" target="_blank" rel="noopener">★ 136 GitHub stars</a></div>
-        <div class="desc">A benchmark for chain-of-thought reasoning in large multimodal models, measuring reasoning quality, robustness, and efficiency across six domains.</div>
-      </div>
-    </div>
-
-    <div class="pub hl">
-      <a class="thumb" style="--g1:#b45309;--g2:#f59e0b" href="https://arxiv.org/abs/2504.06961" target="_blank" rel="noopener">
-        <img src="assets/pubs/twobytwo.gif?v=3" alt="" loading="lazy" onerror="this.remove()">
-        <span class="tv">CVPR<br>2025</span>
-      </a>
-      <div class="pub-body">
-        <div class="title"><a href="https://arxiv.org/abs/2504.06961" target="_blank" rel="noopener">Two by Two: Learning Multi-Task Pairwise Objects Assembly for Generalizable Robot Manipulation</a></div>
-        <div class="authors"><b>Yu Qi</b><span class="eq">*</span>, Y. Ju<span class="eq">*</span>, T. Wei, C. Chu, L. L. S. Wong, H. Xu</div>
-        <div class="meta"><span class="venue">Conference on Computer Vision and Pattern Recognition (<b>CVPR</b>)</span>, 2025</div>
-        <div class="meta"><b style="color:var(--accent)">Oral</b> at CVinW Workshop</div>
-        <div class="links-row"><a href="https://arxiv.org/abs/2504.06961" target="_blank" rel="noopener">paper</a> |
-          <a href="https://tea-lab.github.io/TwoByTwo/" target="_blank" rel="noopener">project page</a> |
-          <a href="https://github.com/TEA-Lab/TwoByTwo" target="_blank" rel="noopener">code</a>
-          <a class="badge star" href="https://github.com/TEA-Lab/TwoByTwo" target="_blank" rel="noopener">★ 63 GitHub stars</a></div>
-        <div class="desc">A large-scale dataset and multi-task policy for daily pairwise object assembly, covering everyday tasks such as plugging into sockets and arranging flowers in vases.</div>
-      </div>
-    </div>
-
-    <div class="pub">
-      <a class="thumb" style="--g1:#7f1d1d;--g2:#ef4444" href="https://arxiv.org/abs/2407.11298" target="_blank" rel="noopener">
-        <img src="assets/pubs/thinkgrasp.jpg" alt="" loading="lazy" onerror="this.remove()">
-        <span class="tv">CoRL<br>2024</span>
-      </a>
-      <div class="pub-body">
-        <div class="title"><a href="https://arxiv.org/abs/2407.11298" target="_blank" rel="noopener">ThinkGrasp: A Vision-Language System for Strategic Part Grasping in Clutter</a></div>
-        <div class="authors">Y. Qian, X. Zhu, O. Biza, S. Jiang, L. Zhao, H. Huang, <b>Yu Qi</b>, R. Platt</div>
-        <div class="meta"><span class="venue">Conference on Robot Learning (<b>CoRL</b>)</span>, 2024</div>
-        <div class="links-row"><a href="https://arxiv.org/abs/2407.11298" target="_blank" rel="noopener">paper</a> |
-          <a href="https://h-freax.github.io/thinkgrasp_page/" target="_blank" rel="noopener">project page</a> |
-          <a href="https://github.com/H-Freax/ThinkGrasp" target="_blank" rel="noopener">code</a> |
-          <a href="https://huggingface.co/datasets/FreaxRuby/Thinkgrasp" target="_blank" rel="noopener">🤗 data</a>
-          <a class="badge star" href="https://github.com/H-Freax/ThinkGrasp" target="_blank" rel="noopener">★ 119 GitHub stars</a></div>
-        <div class="desc">A vision-language grasping system that reasons with GPT-4o about which object to clear next, uncovering and grasping targets in heavy clutter.</div>
-      </div>
-    </div>
-
-    <div class="pub">
-      <a class="thumb" style="--g1:#334155;--g2:#64748b" href="https://arxiv.org/abs/2607.11167" target="_blank" rel="noopener">
-        <img src="assets/pubs/pix2act.jpg" alt="" loading="lazy" onerror="this.remove()">
-        <span class="tv">arXiv<br>2026</span>
-      </a>
-      <div class="pub-body">
-        <div class="title"><a href="https://arxiv.org/abs/2607.11167" target="_blank" rel="noopener">Pix2Act: Image-Space Manipulation Policies with Equivariant Augmentation</a></div>
-        <div class="authors">H. Huang, L. Zhao, H. Liu, Z. Ye, S.-Y. Huang, M. Jia, B. Hu, F. Lin, <b>Yu Qi</b>, <em>et al.</em></div>
-        <div class="meta"><span class="venue">arXiv preprint</span>, 2026</div>
-        <div class="links-row"><a href="https://arxiv.org/abs/2607.11167" target="_blank" rel="noopener">paper</a> |
-          <a href="https://haojhuang.github.io/pix2act_page/" target="_blank" rel="noopener">project page</a></div>
-        <div class="desc">An imitation-learning method that represents manipulation as image-space keypoint trajectories, recovering 3D end-effector poses by triangulation and enabling equivariant augmentation.</div>
-      </div>
-    </div>
-
-    <div class="pub hl">
-      <a class="thumb" style="--g1:#6d28d9;--g2:#a855f7" href="https://arxiv.org/abs/2603.20194" target="_blank" rel="noopener">
-        <img src="assets/pubs/mmecofpro.gif" alt="" loading="lazy" onerror="this.remove()">
-        <span class="tv">ECCV<br>2026</span>
-      </a>
-      <div class="pub-body">
-        <div class="title"><a href="https://arxiv.org/abs/2603.20194" target="_blank" rel="noopener">MME-CoF-Pro: Evaluating Reasoning Coherence in Video Generative Models with Text and Visual Hints</a></div>
-        <div class="authors"><b>Yu Qi</b>, X. Xu, Z. Guo, S. Ma, R. Zhang, X. Chen, R. An, R. Xing, J. Zhang, H. Huang, P.-A. Heng, J. Tremblay, L. L. S. Wong</div>
-        <div class="meta"><span class="venue">European Conference on Computer Vision (<b>ECCV</b>)</span>, 2026</div>
-        <div class="links-row"><a href="https://arxiv.org/abs/2603.20194" target="_blank" rel="noopener">paper</a> |
-          <a href="https://video-reasoning-coherence.github.io/" target="_blank" rel="noopener">project page</a> |
-          <a href="https://github.com/yqi19/MME-CoF-Pro" target="_blank" rel="noopener">code</a> |
-          <a href="https://huggingface.co/datasets/yqi19/mme-cof-pro" target="_blank" rel="noopener">🤗 dataset</a></div>
-        <div class="desc">A video reasoning benchmark for reasoning coherence — whether generated events stay causally consistent across frames — evaluated with and without text and visual hints.</div>
-      </div>
-    </div>
-    <div class="pub hl">
-      <a class="thumb" style="--g1:#c2410c;--g2:#f59e0b" href="https://arxiv.org/abs/2510.26802" target="_blank" rel="noopener">
-        <img src="assets/pubs/mmecof.gif" alt="" loading="lazy" onerror="this.remove()">
-        <span class="tv">CVPR<br>2026</span>
-      </a>
-      <div class="pub-body">
-        <div class="title"><a href="https://arxiv.org/abs/2510.26802" target="_blank" rel="noopener">Are Video Models Ready as Zero-Shot Reasoners? An Empirical Study with the MME-CoF Benchmark</a></div>
-        <div class="authors">Z. Guo<span class="eq">*</span>, X. Chen<span class="eq">*</span>, R. Zhang<span class="eq">*</span>, R. An<span class="eq">*</span>, <b>Yu Qi</b><span class="eq">*</span>, D. Jiang, X. Li, M. Zhang, H. Li, <em>et al.</em></div>
-        <div class="meta"><span class="venue">Conference on Computer Vision and Pattern Recognition (<b>CVPR</b>), Findings</span>, 2026</div>
-        <div class="links-row"><a href="https://arxiv.org/abs/2510.26802" target="_blank" rel="noopener">paper</a> |
-          <a href="https://video-cof.github.io/" target="_blank" rel="noopener">project page</a> |
-          <a href="https://github.com/ZiyuGuo99/MME-CoF" target="_blank" rel="noopener">code</a> |
-          <a href="https://huggingface.co/datasets/ZiyuG/MME-CoF" target="_blank" rel="noopener">🤗 dataset</a>
-          <a class="badge star" href="https://github.com/ZiyuGuo99/MME-CoF" target="_blank" rel="noopener">★ 88 GitHub stars</a></div>
-        <div class="desc">A benchmark and empirical study of video generation models as zero-shot reasoners, spanning spatial, geometric, physical, temporal, and embodied reasoning.</div>
-      </div>
-    </div>
-
-  </section>
-
-  <!-- ==================== ACADEMIC SERVICES ==================== -->
-  <section id="services">
-    <h2>Academic Services</h2>
-    <ul class="svc">
-      <li><span class="k">Workshop Organizer</span>Conference on Robot Learning (<b>CoRL</b>)</li>
-      <li><span class="k">Conference Reviewer</span>CVPR, ECCV, ICCV, ICLR, ICML, CoRL, NeurIPS, RSS, ICRA</li>
-    </ul>
-  </section>
-
-  <footer>
-    <span>Last updated: August 2026</span>
-    <span>template adapted from <a href="https://jonbarron.info/" target="_blank" rel="noopener">this awesome website</a></span>
-  </footer>
-
+  </article>
 </div>
+
+<footer>
+  <div class="container">
+    © Copyright 2026 Yu Qi. Design follows the <a href="https://github.com/alshedivat/al-folio" target="_blank" rel="noopener">al-folio</a> theme.
+    Hosted by <a href="https://pages.github.com/" target="_blank" rel="noopener">GitHub Pages</a>. Last updated: December 2026.
+  </div>
+</footer>
+
 </body>
 </html>
