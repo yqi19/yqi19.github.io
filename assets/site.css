@@ -79,8 +79,13 @@ abbr.badge{display:block; width:100%; text-align:center; background:var(--theme)
 .pubnote{margin:-.3rem 0 .9rem; font-size:.82rem; color:var(--light)}
 
 /* ---------- contact, research figure, scrolling news ---------- */
-.contact{margin:0 0 1rem}
-.contact b{margin-right:.6rem}
+.details{margin:1.2rem 0 1rem}
+.detail{margin:0 0 1.1rem}
+.subheading{font-weight:700;margin:0 0 .35rem}
+.detail p{margin:0}
+.edu{list-style:none;margin:0;padding:0}
+.edu li{display:flex;gap:.7rem;align-items:baseline;margin:0 0 .5rem}
+.edu .institution{opacity:.7;font-size:.92em}
 .overview{margin:.4rem 0 0}
 .overview img{width:100%; height:auto; display:block; border:1px solid var(--divider); border-radius:8px}
 .overview figcaption{font-size:.85rem; color:var(--light); margin-top:.4rem; text-align:center}
