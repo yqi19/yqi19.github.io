@@ -91,9 +91,17 @@
         <a href="https://english.pku.edu.cn/" target="_blank" rel="noopener">Peking University</a> in 2023.</p>
 
       <p>My research focuses on <b>building generalizable robot manipulation policies through efficient scaling</b>:
-        improving generalization by scaling up minimal, high-quality robot data. This includes how to leverage
-        pretrained model capabilities, which data distribution to scale, how to select high-quality data, and how to
-        design models that generalize from that data.</p>
+        improving generalization by scaling up minimal, high-quality robot data. In particular, I work on:</p>
+      <ul>
+        <li><b>How to leverage pretrained model capabilities:</b> building evaluation tools that identify what frontier
+          multimodal and video models can and cannot do in robotic tasks, and training-free robot policies on top of them;</li>
+        <li><b>Which data distribution to scale:</b> finding the post-training data distribution in the language
+          instruction space that gives the best compositional generalization for the same number of demonstrations;</li>
+        <li><b>How to select high-quality data:</b> building judge models that filter out lower-quality data, such as
+          generated robot videos that break physics or do not follow the instruction;</li>
+        <li><b>How to design models that generalize from that data:</b> structured policies that reuse object-centric
+          representations and skills, so they generalize from a small amount of data.</li>
+      </ul>
       <div class="details">
         <div class="detail">
           <div class="subheading">Education</div>
