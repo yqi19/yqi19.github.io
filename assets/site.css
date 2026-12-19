@@ -105,3 +105,11 @@ footer{margin-top:3rem; border-top:1px solid var(--divider); color:var(--light);
   .news th{width:auto; white-space:normal; padding-right:.6rem}
   .social a{font-size:1.4rem; margin-right:.4rem}
 }
+
+@media (max-width:390px){
+  .navbar .container{padding:0 10px}
+  .navbar .social{display:flex; align-items:center; gap:clamp(5px,calc(10vw - 27px),11px)}
+  .navbar .social a{font-size:1.25rem; margin:0}
+  .navbar .nav{gap:.6rem}
+  .navbar .nav-link{font-size:.9rem}
+}
