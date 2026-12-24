@@ -1,4 +1,4 @@
-import {tr,schemes,noEvent,later,temporalLabels,opts,issue,cameras,failed,retry,describe,evidenceOK} from './criteria.js?v=27'
+import {tr,schemes,noEvent,later,temporalLabels,opts,issue,cameras,failed,retry,describe,evidenceOK} from './criteria.js?v=28'
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
 const options=(dict,value)=>Object.entries(dict).map(([k,v])=>`<option value="${k}" ${k===value?'selected':''}>${esc(v)}</option>`).join('')
 function evidence(key,d,card,after=false,pa=false){
@@ -28,7 +28,7 @@ export function diagnosticForm(q,a,card){
   <div data-extra>${issue(val)?evidence(i.id,a.details?.[i.id],card):''}</div></section>`
  }).join('')}
  <section class="vqa-item recovery">
- <h3><small>Q${pa?1:2} · Failure Understanding</small><br>${pa?tr('首次物理异常是什么？后来恢复正常了吗？','What physical anomaly appears first? Did it resolve?'):tr('首次执行失败是什么？后来是否恢复？','Where did execution fail first? Was the step restored?')}</h3>
+ <h3><small>Q${pa?1:2} · Failure Understanding</small><br>${pa?tr('发生了什么物理异常？后来是否恢复？','What physical anomaly appears first? Did it resolve?'):tr('任务在哪一步失败？重试后恢复了吗？','Where did execution fail first? Was the step restored?')}</h3>
  <p class="secondary">${pa?tr('只看形态、运动和接触。自然滑落可以符合物理。物体穿透后重新分离可记物理恢复，原先的穿透仍计入评分。','Judge shape, motion and contact. A natural slip is valid. Later separation may resolve penetration but does not erase it.'):tr('只看任务进展。重试后必须重新达到丢失的状态，才算恢复。','Check progress. A retry counts as recovery only if the lost state is restored.')}</p>
  <select aria-label="Failure" data-failure><option value="">${pa?tr('选择物理异常','Select physical violation'):tr('选择执行失败类型','Select execution failure')}</option>${options(types,a.failure?.type)}</select>
  <div data-incident>${incident(a.failure,card,q.id)}</div></section></div>`

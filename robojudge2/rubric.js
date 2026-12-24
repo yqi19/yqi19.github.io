@@ -1,6 +1,6 @@
-import {spatialText} from './spatial.js?v=27'
-import cards from './clips.js?v=27'
-import {coreReady,tr,opts,physics,instruction,missing,answerText,recoveryText,cameras} from './criteria.js?v=27'
+import {spatialText} from './spatial.js?v=28'
+import cards from './clips.js?v=28'
+import {coreReady,tr,opts,physics,instruction,missing,answerText,recoveryText,cameras} from './criteria.js?v=28'
 import { t as msg } from "./i18n.js?v=8";
 
 export const ROUND = Object.freeze({ id: "single100", version: "vqa-2.5", title: msg("Robojudge2 试跑"), target: 3 });

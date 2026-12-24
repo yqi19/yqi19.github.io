@@ -1,19 +1,19 @@
-import {addTimeline} from './timeline.js?v=27'
-import {reviewSetup,reviewHeader,bindReview,confirmReview} from './review.js?v=27'
-import {sheet} from './sheet.js?v=27'
-import {coreLabels} from './criteria.js?v=27'
-import {spatialForm,bindSpatial} from './spatial.js?v=27'
-import {tr,records} from './criteria.js?v=27'
-import {diagnosticForm,bindForm} from './forms.js?v=27'
+import {addTimeline} from './timeline.js?v=28'
+import {reviewSetup,reviewHeader,bindReview,confirmReview} from './review.js?v=28'
+import {sheet} from './sheet.js?v=28'
+import {coreLabels} from './criteria.js?v=28'
+import {spatialForm,bindSpatial} from './spatial.js?v=28'
+import {tr,records} from './criteria.js?v=28'
+import {diagnosticForm,bindForm} from './forms.js?v=28'
 import { t as msg, languagePicker, bindLanguagePicker, localeURL, demoName } from "./i18n.js?v=8";
-import { isQaTask, qaStatus } from "./qa.js?v=27";
-import { qaEvidenceMarkup, qaFlowMarkup, bindQaEvidence } from "./qa-fields.js?v=27";
+import { isQaTask, qaStatus } from "./qa.js?v=28";
+import { qaEvidenceMarkup, qaFlowMarkup, bindQaEvidence } from "./qa-fields.js?v=28";
 
 (async function setup() {
-  const s = await import("./store.js?v=27");
-  const { ROUND, TASKS, TRAINING, types, taskQueue, questionOptions, issueCategories, issueText, SCORE_RUBRIC, SUBSCORE_OPTIONS, ratingComplete, axisComplete, missingSubscores, subscoreSummary } = await import("./rubric.js?v=27");
-  const { attachPlayer, finished, mediaCard } = await import("./player.js?v=27");
-  const { adminUI } = await import("./admin.js?v=27");
+  const s = await import("./store.js?v=28");
+  const { ROUND, TASKS, TRAINING, types, taskQueue, questionOptions, issueCategories, issueText, SCORE_RUBRIC, SUBSCORE_OPTIONS, ratingComplete, axisComplete, missingSubscores, subscoreSummary } = await import("./rubric.js?v=28");
+  const { attachPlayer, finished, mediaCard } = await import("./player.js?v=28");
+  const { adminUI } = await import("./admin.js?v=28");
   const app = document.querySelector("#app");
   document.querySelector(".skiplink").textContent=msg("跳到内容");
   const modal = document.querySelector("#modal");
@@ -259,7 +259,7 @@ import { qaEvidenceMarkup, qaFlowMarkup, bindQaEvidence } from "./qa-fields.js?v
     function gate(){
       const ready=watched();
       const notWatched=allViews.filter(v=>!finished(assignment.watches[v.id])).length;
-      $("#watch-note").textContent=ready?msg("已看完"):msg("还有 ")+notWatched+msg(" 路画面没看完。");
+      $("#watch-note").hidden=true;
       host.querySelectorAll("fieldset[data-question]").forEach(f=>{f.disabled=false; f.querySelectorAll("[data-answer]").forEach(n=>n.disabled=false);});
       if(task.type==="stages"){
         for(const [id,previous] of [["move","grasp"],["release","move"]]){
@@ -421,7 +421,7 @@ import { qaEvidenceMarkup, qaFlowMarkup, bindQaEvidence } from "./qa-fields.js?v
   function training(person){
     const passed=person.training==="passed";
     $("#main").innerHTML=heading(msg("培训"),"",badge(passed?msg("已通过"):msg("未做练习"),passed?"ok":""))+`<div class="panel pad stack training-start">
-    <p>${tr("① 可边看边标，提交前必须完整观看。给物理合理性打 1–5 分，勾选三项诊断并写证据。自然滑落可以符合物理。","1. Annotate as you watch. Watch fully before submitting. A natural slip may be physically valid.")}</p>
+    <p>${tr("① 给物理合理性打 1–5 分，勾选三项诊断并写证据。自然滑落可以符合物理。","1. Annotate as you watch. A natural slip may be physically valid.")}</p>
     <p>${tr("② 看指令与预期，再给指令遵循打 1–5 分。必要动作没做算未满足，未进入的后续阶段选不适用，遮挡选看不清。","2. Compare against the instruction. Missing a required action is a miss. Unreached later stages are N/A. Use Unclear for occlusion.")}</p>
     <p>${tr("③ 第二页最多 2 道物理 QA，第三页 3 道指令 QA，记录时间与恢复。物理恢复指运动或接触重回合理状态。任务恢复指重新完成丢失的步骤。仅在指令 VQA 标空间偏差。","3. Mark timing and recovery for both axes. Physical recovery restores plausible interaction. Task recovery restores lost progress. Mark spatial deviations only for instruction following.")}</p>
     <div class="action-row">${passed?button(tr("继续标注","Resume"),"begin","primary"):button(tr("开始练习 · 6 秒","Practice · 6 s"),"practice","primary")}</div>

@@ -1,9 +1,9 @@
-import {records,tr} from './criteria.js?v=27'
+import {records,tr} from './criteria.js?v=28'
 import { t as msg, language, demoName } from "./i18n.js?v=8";
 
-import { agreement } from "./agreement.js?v=27";
-import { issueText, taskQueue, questionOptions, SCORE_RUBRIC, subscoreSummary } from "./rubric.js?v=27";
-import { isQaTask, qaStatus } from "./qa.js?v=27";
+import { agreement } from "./agreement.js?v=28";
+import { issueText, taskQueue, questionOptions, SCORE_RUBRIC, subscoreSummary } from "./rubric.js?v=28";
+import { isQaTask, qaStatus } from "./qa.js?v=28";
 
 export function adminUI({ s, esc, badge, button, heading, showDialog, notify, render, TASKS, types, ROUND, mediaCard, inspectMedia }) {
   const labels = { active: msg("可领题"), paused: msg("暂停领题"), passed: msg("已通过"), pending: msg("未做练习"), clear: msg("正常"), flagged: msg("待核实"), excluded: msg("已剔除") };
