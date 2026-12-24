@@ -1,4 +1,4 @@
-import {tr,schemes,noEvent,later,temporalLabels,opts,issue,cameras,failed,retry,describe,evidenceOK} from './criteria.js?v=26'
+import {tr,schemes,noEvent,later,temporalLabels,opts,issue,cameras,failed,retry,describe,evidenceOK} from './criteria.js?v=27'
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
 const options=(dict,value)=>Object.entries(dict).map(([k,v])=>`<option value="${k}" ${k===value?'selected':''}>${esc(v)}</option>`).join('')
 function evidence(key,d,card,after=false,pa=false){

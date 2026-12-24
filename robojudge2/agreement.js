@@ -1,7 +1,7 @@
-import {outcomes} from './spatial.js?v=26'
-import {tr,failures,recovery,impact,temporalLabels} from './criteria.js?v=26'
+import {outcomes} from './spatial.js?v=27'
+import {tr,failures,recovery,impact,temporalLabels} from './criteria.js?v=27'
 import { t as msg } from "./i18n.js?v=8";
-import { questionOptions, SCORE_RUBRIC, SUBSCORE_OPTIONS } from "./rubric.js?v=26";
+import { questionOptions, SCORE_RUBRIC, SUBSCORE_OPTIONS } from "./rubric.js?v=27";
 
 export function agreement(tasks, accepted) {
   const metrics=new Map();

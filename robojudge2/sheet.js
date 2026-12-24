@@ -1,6 +1,6 @@
-import {tr,coreIds,opts} from './criteria.js?v=26'
-import {ratingComplete,axisComplete} from './rubric.js?v=26'
-import {mediaCard,attachPlayer,finished} from './player.js?v=26'
+import {tr,coreIds,opts} from './criteria.js?v=27'
+import {ratingComplete,axisComplete} from './rubric.js?v=27'
+import {mediaCard,attachPlayer,finished} from './player.js?v=27'
 const labels={
  integrity:[tr('主体结构','Agent consistency'),tr('手指、连杆和夹爪完整，无扭曲或断裂。','Fingers, links and gripper keep their shape.')],
  persistence:[tr('场景与物体','Scene & object consistency'),tr('场景连贯，物体没有突然消失或复制。','No unexplained disappearance or duplication.')],
@@ -45,7 +45,7 @@ export function sheet({host,task,assignment,preview,step,esc,notify,context,pers
  <small>${review?tr('直接修改有误的选项或证据','Edit any inaccurate label or evidence'):preview?tr('练习片段 · 不保存','Practice clip · Unsaved'):tr('已提交 ','Completed ')+completed}</small></div>${links}</div>
  <section class="sheet-body panel"><div class="film-strip">
  <aside><h3>${tr('初始帧','Initial frame')}</h3><a href="${asset.poster||'./media/'+asset.id+'.jpg'}" title="${tr('查看原图','Open frame')}" target="_blank" rel="noopener"><img src="${asset.poster||'./media/'+asset.id+'.jpg'}" alt="${tr('初始帧','Initial frame')}"></a>
- <div class="view-info"><b>${asset.label}</b><p>${tr('先看完整视频，再根据画面独立判断物理表现。','Watch the full clip before judging physical plausibility.')}</p></div>
+ <div class="view-info"><b>${asset.label}</b><p>${tr('可以边看边标，提交前请看完整段视频。','Annotate as you watch. Watch the entire clip before submission.')}</p></div>
  <span id="watch-note"></span></aside>
  ${mediaCard(ep,tr('待评视频','Video to rate'),esc)}</div>
  ${axis(questions[0],answers.physics,esc)}
@@ -58,13 +58,13 @@ export function sheet({host,task,assignment,preview,step,esc,notify,context,pers
  const $=sel=>host.querySelector(sel)
  function gate(){
   const watched=ready()
-  $('#watch-note').textContent=watched?tr('✓ 已完整观看','✓ Watched'):tr('文字随时可改，完整观看后确认评分','Edit notes anytime. Watch to rate.')
+  $('#watch-note').textContent=watched?tr('✓ 已完整观看','✓ Watched'):tr('提交前需完整观看','Watch fully before submission.')
   for(const box of host.querySelectorAll('[data-axis]')){
     box.disabled=false
-    box.querySelectorAll('input, [data-level]').forEach(el=>el.disabled=!watched)
+    box.querySelectorAll('input, [data-level]').forEach(el=>el.disabled=false)
   }
-  $('#requirements').textContent=!watched?tr('先看完整段视频','Watch the full clip'):!complete()?tr('请选总分、各项诊断并写出证据','Complete each rating, checklist and note'):tr('✓ 评分已填完','✓ Ratings complete')
-  $('#submit').disabled=!watched||!complete()
+  $('#requirements').textContent=!complete()?tr('请选总分、各项诊断并写出证据','Complete each rating, checklist and note'):tr('✓ 评分已填完','✓ Ratings complete')
+  $('#submit').disabled=!complete()
  }
  function save(){
   gate()
@@ -89,7 +89,7 @@ export function sheet({host,task,assignment,preview,step,esc,notify,context,pers
   box.querySelector('textarea').oninput=e=>{a.reason=e.target.value;save()}
   refresh()
  }
- $('#submit').onclick=()=>{if(ready()&&complete())advance()}
+ $('#submit').onclick=()=>{if(complete())advance()}
  if(!preview){$('[data-action=report]').onclick=report;$('[data-defer]').onclick=skip}
  gate()
  const player=attachPlayer($('.media-panel'),ep,asset.label,assignment.watches,save,notify)

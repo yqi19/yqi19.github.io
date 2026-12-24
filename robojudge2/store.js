@@ -1,7 +1,7 @@
-import { ROUND, TASKS, taskQueue, SCORE_RUBRIC, axisComplete, ratingComplete } from "./rubric.js?v=26";
+import { ROUND, TASKS, taskQueue, SCORE_RUBRIC, axisComplete, ratingComplete } from "./rubric.js?v=27";
 import { t } from "./i18n.js?v=8";
-import { isQaTask, qaStatus } from "./qa.js?v=26";
-import { finished } from "./player.js?v=26";
+import { isQaTask, qaStatus } from "./qa.js?v=27";
+import { finished } from "./player.js?v=27";
 
 const KEY = "rj2-eval-21-v1";
 const SESSION = "rj2-eval-21-user";
@@ -107,7 +107,7 @@ function canScore(task,assignment) {
 export function advance(assignment,step) {
   const task=TASKS.find(t=>t.id===assignment.taskId);
   const prev={...assignment};
-  if(!canScore(task,assignment)||!task.questions.every(q=>ratingComplete(q,assignment.answers[q.id]))||
+  if(!task||personFor(assignment.userId)?.training!=="passed"||!task.questions.every(q=>ratingComplete(q,assignment.answers[q.id]))||
     (step===2&&(!assignment.physicsLocked||!assignment.instructionLocked||!axisComplete(task.questions[0],assignment.answers.physics)))){
     throw new Error(t("无法保存当前评分。"));
   }

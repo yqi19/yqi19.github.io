@@ -1,5 +1,5 @@
-import {demos} from './model-data.js?v=26'
-import {tr,cameras} from './criteria.js?v=26'
+import {demos} from './model-data.js?v=27'
+import {tr,cameras} from './criteria.js?v=27'
 const model='gpt-6.2-sol'
 const date=()=>new Date().toISOString()
 export function reviewSetup(base){

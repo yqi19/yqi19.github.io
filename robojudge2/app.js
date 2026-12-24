@@ -1,19 +1,19 @@
-import {addTimeline} from './timeline.js?v=26'
-import {reviewSetup,reviewHeader,bindReview,confirmReview} from './review.js?v=26'
-import {sheet} from './sheet.js?v=26'
-import {coreLabels} from './criteria.js?v=26'
-import {spatialForm,bindSpatial} from './spatial.js?v=26'
-import {tr,records} from './criteria.js?v=26'
-import {diagnosticForm,bindForm} from './forms.js?v=26'
+import {addTimeline} from './timeline.js?v=27'
+import {reviewSetup,reviewHeader,bindReview,confirmReview} from './review.js?v=27'
+import {sheet} from './sheet.js?v=27'
+import {coreLabels} from './criteria.js?v=27'
+import {spatialForm,bindSpatial} from './spatial.js?v=27'
+import {tr,records} from './criteria.js?v=27'
+import {diagnosticForm,bindForm} from './forms.js?v=27'
 import { t as msg, languagePicker, bindLanguagePicker, localeURL, demoName } from "./i18n.js?v=8";
-import { isQaTask, qaStatus } from "./qa.js?v=26";
-import { qaEvidenceMarkup, qaFlowMarkup, bindQaEvidence } from "./qa-fields.js?v=26";
+import { isQaTask, qaStatus } from "./qa.js?v=27";
+import { qaEvidenceMarkup, qaFlowMarkup, bindQaEvidence } from "./qa-fields.js?v=27";
 
 (async function setup() {
-  const s = await import("./store.js?v=26");
-  const { ROUND, TASKS, TRAINING, types, taskQueue, questionOptions, issueCategories, issueText, SCORE_RUBRIC, SUBSCORE_OPTIONS, ratingComplete, axisComplete, missingSubscores, subscoreSummary } = await import("./rubric.js?v=26");
-  const { attachPlayer, finished, mediaCard } = await import("./player.js?v=26");
-  const { adminUI } = await import("./admin.js?v=26");
+  const s = await import("./store.js?v=27");
+  const { ROUND, TASKS, TRAINING, types, taskQueue, questionOptions, issueCategories, issueText, SCORE_RUBRIC, SUBSCORE_OPTIONS, ratingComplete, axisComplete, missingSubscores, subscoreSummary } = await import("./rubric.js?v=27");
+  const { attachPlayer, finished, mediaCard } = await import("./player.js?v=27");
+  const { adminUI } = await import("./admin.js?v=27");
   const app = document.querySelector("#app");
   document.querySelector(".skiplink").textContent=msg("跳到内容");
   const modal = document.querySelector("#modal");
@@ -260,7 +260,7 @@ import { qaEvidenceMarkup, qaFlowMarkup, bindQaEvidence } from "./qa-fields.js?v
       const ready=watched();
       const notWatched=allViews.filter(v=>!finished(assignment.watches[v.id])).length;
       $("#watch-note").textContent=ready?msg("已看完"):msg("还有 ")+notWatched+msg(" 路画面没看完。");
-      host.querySelectorAll("fieldset[data-question]").forEach(f=>{f.disabled=false; f.querySelectorAll("[data-answer]").forEach(n=>n.disabled=!ready);});
+      host.querySelectorAll("fieldset[data-question]").forEach(f=>{f.disabled=false; f.querySelectorAll("[data-answer]").forEach(n=>n.disabled=false);});
       if(task.type==="stages"){
         for(const [id,previous] of [["move","grasp"],["release","move"]]){
           const prev=assignment.answers[previous]?.value;
@@ -276,13 +276,14 @@ import { qaEvidenceMarkup, qaFlowMarkup, bindQaEvidence } from "./qa-fields.js?v
       const status=qa?qaStatus(task,assignment):null;
       const missingEvidence=status?.answers.reduce((sum,result)=>sum+result.missingEvidence,0)??0;
       if(status)updateQa(status);
-      $("#requirements").textContent=!ready?msg("先看完")+watchLabel:([
+      $("#requirements").textContent=([
         choiceCount?choiceCount+msg(" 题没选"):"",
         subscoreCount?subscoreCount+tr(" 项待答或缺证据"," items need answers or evidence"):"",
         missingEvidence?msg("还差证据片段")+" "+missingEvidence:"",
         reasonCount?reasonCount+msg(" 条理由没写"):""
       ].filter(Boolean).join(" · ")||msg("可以提交"));
-      $("#submit").disabled=!ready||missing();
+      $("#submit").disabled=scored&&step===2&&missing();
+      if(ready&&$("#task-error").dataset.watch==="yes"){$("#task-error").hidden=true;delete $("#task-error").dataset.watch}
       if(step===2&&ready&&assignment.answers.physics?.failure?.type&&missing()){
        const a=assignment.answers.physics
        if((+a.value===5)!==(a.failure.type==='none')&&a.failure.type!=='unknown')$("#requirements").textContent=tr('请核对评分与异常类型。5 分表示无可见异常。','Check rating. 5 means no visible anomaly.')
@@ -355,7 +356,12 @@ import { qaEvidenceMarkup, qaFlowMarkup, bindQaEvidence } from "./qa-fields.js?v
       $("#task-error").textContent=message;$("#task-error").hidden=false;
     }
     $("#submit").onclick=()=>{
-      if(!watched()||missing())return;
+      if((!scored||step===3)&&!watched()){
+        const message="you haven't finished watching the video"
+        $("#task-error").dataset.watch="yes";fault(message);notify(message);return
+      }
+      if(missing()){const warning=$("#requirements").textContent;fault(warning);notify(warning);return}
+      $("#task-error").hidden=true;
       if(preview){
         if(step===2){previewStep=3;render();return}
         if(review){
@@ -415,7 +421,7 @@ import { qaEvidenceMarkup, qaFlowMarkup, bindQaEvidence } from "./qa-fields.js?v
   function training(person){
     const passed=person.training==="passed";
     $("#main").innerHTML=heading(msg("培训"),"",badge(passed?msg("已通过"):msg("未做练习"),passed?"ok":""))+`<div class="panel pad stack training-start">
-    <p>${tr("① 看完整段，给物理合理性打 1–5 分，勾选三项诊断并写证据。自然滑落可以符合物理。","1. Watch fully and rate physics first. A natural slip may be physically valid.")}</p>
+    <p>${tr("① 可边看边标，提交前必须完整观看。给物理合理性打 1–5 分，勾选三项诊断并写证据。自然滑落可以符合物理。","1. Annotate as you watch. Watch fully before submitting. A natural slip may be physically valid.")}</p>
     <p>${tr("② 看指令与预期，再给指令遵循打 1–5 分。必要动作没做算未满足，未进入的后续阶段选不适用，遮挡选看不清。","2. Compare against the instruction. Missing a required action is a miss. Unreached later stages are N/A. Use Unclear for occlusion.")}</p>
     <p>${tr("③ 第二页最多 2 道物理 QA，第三页 3 道指令 QA，记录时间与恢复。物理恢复指运动或接触重回合理状态。任务恢复指重新完成丢失的步骤。仅在指令 VQA 标空间偏差。","3. Mark timing and recovery for both axes. Physical recovery restores plausible interaction. Task recovery restores lost progress. Mark spatial deviations only for instruction following.")}</p>
     <div class="action-row">${passed?button(tr("继续标注","Resume"),"begin","primary"):button(tr("开始练习 · 6 秒","Practice · 6 s"),"practice","primary")}</div>

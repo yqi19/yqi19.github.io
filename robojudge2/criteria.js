@@ -1,7 +1,7 @@
 import {language} from './i18n.js?v=8'
-import {tr} from './lang.js?v=26'
+import {tr} from './lang.js?v=27'
 export {tr}
-import {spatialReady,spatialText} from './spatial.js?v=26'
+import {spatialReady,spatialText} from './spatial.js?v=27'
 const collect=rows=>rows.map(([id,zh,en,hint,hintEn])=>({id,label:tr(zh,en),criterion:tr(hint,hintEn)}))
 export const legacyPhysics=collect([
  ['integrity','操作主体的结构稳定吗？','Does the actor keep its structure?','手指、连杆或夹爪是否变形、增减或断开。','Check for warped, missing or extra fingers, joints or links.'],

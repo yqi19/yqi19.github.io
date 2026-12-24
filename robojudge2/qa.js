@@ -1,5 +1,5 @@
-import { questionOptions } from "./rubric.js?v=26";
-import { finished } from "./player.js?v=26";
+import { questionOptions } from "./rubric.js?v=27";
+import { finished } from "./player.js?v=27";
 
 export const isQaTask = task => Boolean(task?.questions.some(q=>q.kind==="qa"));
 
