@@ -1,7 +1,7 @@
-import { ROUND, TASKS, taskQueue, SCORE_RUBRIC, axisComplete, ratingComplete } from "./rubric.js?v=22";
+import { ROUND, TASKS, taskQueue, SCORE_RUBRIC, axisComplete, ratingComplete } from "./rubric.js?v=25";
 import { t } from "./i18n.js?v=8";
-import { isQaTask, qaStatus } from "./qa.js?v=22";
-import { finished } from "./player.js?v=22";
+import { isQaTask, qaStatus } from "./qa.js?v=25";
+import { finished } from "./player.js?v=25";
 
 const KEY = "rj2-eval-21-v1";
 const SESSION = "rj2-eval-21-user";
@@ -54,13 +54,13 @@ export function accepted(taskId) {
     return a.taskId===taskId && a.status==="submitted" && person && person.qc!=="excluded";
   }).map(assignment=>[assignment.userId,assignment])).values()];
 }
-export function reserve(id,type,preferredTaskId,qaOnly=false) {
+export function reserve(id,type,preferredTaskId,qaOnly=false,exclude=null) {
   const person=personFor(id);
   if (person?.training!=="passed" || state.roundStatus!=="open" || !person || person.status!=="active" || person.qc==="excluded") return null;
   const allowed=TASKS.filter(t=>taskQueue(t)===type && state.reviewed[t.id] && (!qaOnly || isQaTask(t)));
   const rows=personal(id);
-  const drafts=rows.filter(a=>a.status==="draft" && allowed.some(t=>t.id===a.taskId));
-  const resumed=drafts.find(a=>a.taskId===preferredTaskId)??drafts[0];
+  const drafts=rows.filter(a=>a!==exclude && a.status==="draft" && allowed.some(t=>t.id===a.taskId));
+  const resumed=exclude==="new"?null:drafts.find(a=>a.taskId===preferredTaskId)??drafts[0];
   if (resumed) return resumed;
   const candidates=allowed.map(task=>({
     task, effective:accepted(task.id).length,
@@ -79,6 +79,10 @@ export function reserve(id,type,preferredTaskId,qaOnly=false) {
   state.assignments.push(assignment);
   persist();
   return assignment;
+}
+export function defer(id,type,current){
+ const canAssign=TASKS.some(t=>taskQueue(t)===type && state.reviewed[t.id]&&accepted(t.id).length<ROUND.target&&!personal(id).some(a=>a.taskId===t.id))
+ return reserve(id,type,undefined,false,canAssign?'new':current)
 }
 export function practice(id) {
   return state.training[id] ??= {userId:id,taskId:"training",order:["practice"],answers:{},watches:{},status:"draft"};
@@ -103,7 +107,7 @@ function canScore(task,assignment) {
 export function advance(assignment,step) {
   const task=TASKS.find(t=>t.id===assignment.taskId);
   const prev={...assignment};
-  if(!canScore(task,assignment)||!ratingComplete(task.questions[0],assignment.answers.physics)||
+  if(!canScore(task,assignment)||!axisComplete(task.questions[0],assignment.answers.physics)||
     (step>=1&&(!assignment.physicsLocked||!ratingComplete(task.questions[1],assignment.answers.instruction)))||
     (step===2&&(!assignment.instructionLocked||!axisComplete(task.questions[0],assignment.answers.physics)))){
     throw new Error(t("无法保存当前评分。"));
@@ -111,7 +115,7 @@ export function advance(assignment,step) {
   assignment.scoreRubric=SCORE_RUBRIC;
   assignment.physicsLocked=true;
   assignment.instructionLocked=step>=1;
-  assignment.physicsQaDone=step===2;
+  assignment.physicsQaDone=step>=1;
   if(!persist()){
     for(const key of ['physicsLocked','instructionLocked','physicsQaDone','scoreRubric']) assignment[key]=prev[key];
     throw new Error(t("草稿未能保存，请保留当前页面。"));

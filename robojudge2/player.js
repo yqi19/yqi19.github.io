@@ -1,4 +1,4 @@
-import {tr} from './criteria.js?v=22'
+import {tr} from './criteria.js?v=25'
 export const VIDEO_BASE='https://yqi19-robojudge2-vqa.static.hf.space/videos/'
 import { t as msg } from "./i18n.js?v=4";
 
@@ -33,7 +33,7 @@ export function finished(view) {
 export function mediaCard(episode, label, esc, reviewing=false) {
   return `<section class="panel media-panel" data-episode="${episode.id}">
   <div class="media-top"><strong>${esc(label)}${episode.views[0].format?" · "+esc(episode.views[0].label):""}${episode.views.length>1?msg(" · 同步视角"):""}</strong><span data-watched class="badge" ${reviewing?"hidden":""}>${msg("待观看")}</span></div>
-  <div class="${episode.views.length>1?"paired":""}">${episode.views.map(asset=>`<div class="media-box"><video src="${asset.format==="mp4"?VIDEO_BASE+asset.id+".mp4":"./media/"+asset.id+".webm"}" poster="./media/${asset.id}.jpg" preload="auto" muted playsinline aria-label="${esc(label+" "+asset.label)}"></video>${episode.views.length>1?`<span class="angle">${esc(asset.label)}</span>`:""}</div>`).join("")}</div>
+  <div class="${episode.views.length>1?"paired":""}">${episode.views.map(asset=>`<div class="media-box"><video src="${asset.url??(asset.format==="mp4"?VIDEO_BASE+asset.id+".mp4":"./media/"+asset.id+".webm")}" poster="${asset.poster??("./media/"+asset.id+".jpg")}" preload="auto" muted playsinline aria-label="${esc(label+" "+asset.label)}"></video>${episode.views.length>1?`<span class="angle">${esc(asset.label)}</span>`:""}</div>`).join("")}</div>
   <div class="toolbar"><button type="button" data-play class="btn tiny">${msg("播放")}</button><div class="track"><input class="timeline" type="range" min="0" max="6" step=".05" value="0" aria-label="${esc(label)}${msg("进度")}" data-seek></div><small class="metric" data-time>00:00 / 00:06</small></div>
   <div class="toolbar player-tools">
     <div class="inline"><button type="button" class="btn tiny" data-step="-0.5" aria-label="${msg("退后 0.5 秒")}">${msg("−0.5 秒")}</button><button type="button" class="btn tiny" data-step="0.5" aria-label="${msg("前进 0.5 秒")}">${msg("+0.5 秒")}</button></div>

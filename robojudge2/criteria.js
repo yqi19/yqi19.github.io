@@ -1,9 +1,9 @@
 import {language} from './i18n.js?v=8'
-import {tr} from './lang.js?v=22'
+import {tr} from './lang.js?v=25'
 export {tr}
-import {spatialReady,spatialText} from './spatial.js?v=22'
+import {spatialReady,spatialText} from './spatial.js?v=25'
 const collect=rows=>rows.map(([id,zh,en,hint,hintEn])=>({id,label:tr(zh,en),criterion:tr(hint,hintEn)}))
-export const physics=collect([
+export const legacyPhysics=collect([
  ['integrity','操作主体的结构稳定吗？','Does the actor keep its structure?','手指、连杆或夹爪是否变形、增减或断开。','Check for warped, missing or extra fingers, joints or links.'],
  ['persistence','物体和场景保持一致吗？','Do objects and the scene persist?','排除遮挡和镜头移动，检查消失、复制和身份变化。','Check disappearance or duplication, allowing for occlusion and camera motion.'],
  ['motion','运动轨迹连续吗？','Is motion continuous?','注意位置突跳。低帧率导致的模糊不能直接当作瞬移。','Look for abrupt jumps. Allow for sparse frames and blur.'],
@@ -12,8 +12,9 @@ export const physics=collect([
  ['collision','实体碰撞时能避免互相穿透吗？','Are collisions free of interpenetration?','重点看指尖、容器壁和桌面。图像重叠不一定是穿透。','Check fingertips, container walls and surfaces. Overlap in projection is inconclusive.'],
  ['material','材料反应符合常识吗？','Do materials behave plausibly?','刚体不应随意拉伸。衣物可折叠，液体可流动。','Rigid objects retain shape. Fabric can fold and liquids can flow.']
 ])
-export const instruction=collect([
- ['agent','执行者和工具符合指令吗？','Are the actor and tool correct?','只核对指令明确指定的手臂、工具或协作要求。','Check only the arms, tools or cooperation explicitly required.'],
+export const physics=[]
+export const legacyInstruction=collect([
+ ['agent','执行者符合要求吗？','Is the actor correct?','对照首帧和指令，核对执行者、工具及协作要求。','Compare the actor with the initial frame and any specified tool or team.'],
  ['target','操作的是指定物体吗？','Is the correct object manipulated?','核对颜色、类别、方位和身份，分清同类物体。','Check category, identity, color and location.'],
  ['action','实际执行了要求的动作吗？','Was the requested action performed?','靠近不等于抓住，碰到不等于拿起。完全没执行选未满足。','Distinguish reaching, touching and lifting. No attempt at the required task is a miss.'],
  ['order','动作顺序符合要求吗？','Was the required order followed?','仅限明确的先后要求。未进入后续阶段选不适用。','Only for specified sequences. Unreached later stages are not applicable.'],
@@ -21,6 +22,7 @@ export const instruction=collect([
  ['coverage','要求的数量和步骤都完成了吗？','Were all required items and steps covered?','少拿、漏做或多做改变了结果，都要指出。','Identify omitted items or steps and extra actions that change the result.'],
  ['end_state','结束时目标状态成立吗？','Does the final state meet the goal?','看最后状态。曾经完成又丢失也要记录。遮挡选看不清。','Check the end, including lost progress. Use unclear for occlusion.']
 ])
+export const instruction=[]
 export const opts=[
  {value:2,label:tr('符合','Pass')},{value:1,label:tr('部分','Partial')},{value:0,label:tr('不符','Fail')},
  {value:'na',label:tr('不适用','N/A')},{value:'unknown',label:tr('看不清','Unclear')}
@@ -29,10 +31,34 @@ export const cameras={main:tr('主视角','Main'),agentview:tr('外部视角','E
 export const failures={none:tr('无明显失败','No visible failure'),miss:tr('抓空或未接触','Missed grasp/contact'),drop:tr('滑脱或掉落','Slip/drop'),wrong:tr('对象或动作错误','Wrong object/action'),place:tr('放置或对齐失败','Placement/alignment'),stuck:tr('停滞或遗漏','Stall/omission'),other:tr('其他失败','Other failure'),unknown:tr('无法判断','Unclear')}
 export const recovery={no_retry:tr('没有补救','No retry'),retry_failed:tr('尝试补救，未恢复','Retried, still failed'),recovered:tr('已恢复该步骤','Subgoal restored'),unknown:tr('结尾截断或不可见','Truncated or unclear')}
 export const impact={minor:tr('短暂偏差，没打断当前步骤','Minor disruption, step continues'),interrupted:tr('当前步骤中断或需要重做','Step interrupted or repeated'),blocked:tr('到片尾仍卡在这一步','Step still blocked at the end'),unknown:tr('无法判断影响','Unclear impact')}
-export const temporalLabels={visible:tr('可以定位首次偏差','Visible onset'),unknown:tr('发生了偏差，但起点不可见','Onset unclear'),na:tr('无可见失败','No visible failure')}
+export const physicalFailures={
+ none:tr('没有可见物理异常','No visible physical violation'),
+ warp:tr('手臂、夹爪或物体变形','Deformation'),
+ discontinuity:tr('瞬移、消失或复制','Teleportation, disappearance or duplication'),
+ penetration:tr('实体穿透','Interpenetration'),
+ contact:tr('无接触带动或异常粘连','Motion without contact or unnatural adhesion'),
+ gravity:tr('无支撑悬浮或异常下落','Unsupported motion or implausible gravity'),
+ dynamics:tr('碰撞、惯性或材料响应异常','Implausible collision, inertia or material response'),
+ other:tr('其他物理异常','Other physical violation'),unknown:tr('证据不足','Insufficient evidence')
+}
+export const physicalRecovery={
+ persistent:tr('异常持续到片尾','Persists to the end'),
+ partial:tr('短暂改善或再次出现','Briefly improves or recurs'),
+ recovered:tr('画面恢复物理一致性','Physical consistency restored'),
+ unknown:tr('后续被遮挡或视频截断','Occluded or truncated')
+}
+export const physicalImpact={minor:tr('局部异常，主体和接触仍可辨','Local anomaly, contact still readable'),interrupted:tr('异常破坏关键交互','Disrupts a key interaction'),blocked:tr('持续异常，无法追踪物体状态','Object state no longer traceable'),unknown:tr('看不清','Unclear')}
+export const coreIds={physics:['integrity','persistence','interaction_realism'],instruction:['agent','target','end_state']}
+export const coreNames={integrity:'agent_consistency',persistence:'scene_consistency',interaction_realism:'interaction_realism',agent:'agent_match',target:'object_correct',end_state:'goal_completed'}
+export const coreLabels=a=>Object.fromEntries(Object.entries(coreNames).filter(([id])=>a?.subscores?.[id]!==undefined).map(([id,name])=>[name,a.subscores[id]]))
+export const coreReady=(q,a)=>coreIds[q.id].every(k=>opts.some(o=>o.value===a?.subscores?.[k]))
+export const schemes=id=>id==='physics'?{types:physicalFailures,results:physicalRecovery,effects:physicalImpact}:{types:failures,results:recovery,effects:impact}
+export const noEvent=id=>id==='physics'?tr('无可见物理异常','No visible physical violation'):tr('无可见执行失败','No visible execution failure')
+export const temporalLabels={visible:tr('能定位首次异常','Visible onset'),unknown:tr('起点不可见或难确定','Onset unclear'),na:tr('不适用','Not applicable')}
 export const issue=v=>v===0||v===1
 export const failed=f=>!!f&&!['none','unknown'].includes(f)
-export const retry=r=>['retry_failed','recovered'].includes(r)
+export const retry=r=>['retry_failed','recovered','partial'].includes(r)
+export const later=f=>Number(f.after?.start)>Number(f.start)&&(!(f.timing==='visible')||Number(f.after.start)>f.onset)
 export function evidenceOK(d,duration){
  return !!d?.object?.trim()&&!!d?.text?.trim()&&!!d.view&&d.start!==''&&d.end!==''&&Number(d.start)>=0&&Number(d.end)>Number(d.start)&&Number(d.end)<=duration+.002
 }
@@ -42,11 +68,13 @@ export function missing(q,a){
   const v=a?.subscores?.[i.id]
   return !opts.some(o=>o.value===v)||(issue(v)&&!evidenceOK(a.details?.[i.id],q.seconds))
  }).length
- if(q.id==='instruction'){
-  if(!spatialReady(a,q))n++
+ if(q.id==='instruction'&&!spatialReady(a,q))n++
+ {
   const f=a?.failure
   if(failed(f?.type)&&(!f.timing || f.timing==='visible'&&(!Number.isFinite(f.onset)||f.onset<f.start||f.onset>f.end)))n++
-  if(!f?.type||failed(f.type)&&(!f.impact||!evidenceOK(f,q.seconds)||!f.result||retry(f.result)&&(!evidenceOK(f.after,q.seconds)||Number(f.after.start)<Number(f.start))))n++
+  const scheme=schemes(q.id)
+  if(q.id==='physics'&&a?.value&&Number(a.value)<5&&f?.type==='none')n++
+  if(!scheme.types[f?.type]||failed(f.type)&&(!scheme.effects[f.impact]||!evidenceOK(f,q.seconds)||!scheme.results[f.result]||retry(f.result)&&(!evidenceOK(f.after,q.seconds)||!later(f))))n++
  }
  return n
 }
@@ -57,9 +85,10 @@ export function answerText(i,a){
  const v=a?.subscores?.[i.id]
  return [opts.find(o=>o.value===v)?.label,issue(v)?describe(a?.details?.[i.id]):''].filter(Boolean).join(' · ')
 }
-export function recoveryText(f){
+export function recoveryText(f,id='instruction'){
+ const {types,effects,results}=schemes(id)
  if(!f?.type)return ''
- return [failures[f.type],impact[f.impact],temporalLabels[f.timing],f.timing==='visible'?f.onset+' s':'',failed(f.type)?describe(f):'',recovery[f.result],retry(f.result)?describe(f.after):''].filter(Boolean).join(' · ')
+ return [types[f.type],effects[f.impact],temporalLabels[f.timing],f.timing==='visible'?f.onset+' s':'',failed(f.type)?describe(f):'',results[f.result],retry(f.result)?describe(f.after):''].filter(Boolean).join(' · ')
 }
 export function records(tasks,rows){
  return rows.filter(a=>a.status==='submitted').flatMap(a=>{
@@ -67,16 +96,20 @@ export function records(tasks,rows){
   if(!t)return []
   return t.questions.flatMap(q=>{
    const ans=a.answers[q.id]
-   const common={physics_plausibility_score:Number(a.answers.physics.value)||null,instruction_following_score:Number(a.answers.instruction.value)||null,video_id:t.episodes[0].id,task_id:t.id,annotator_id:a.userId,rubric:a.scoreRubric,axis:q.id,score:ans.value==='unknown'?null:Number(ans.value),summary:ans.reason,language,instruction:q.id==='physics'?null:t.prompt,expected_zh:q.id==='physics'?null:t.card.expected_zh,views:t.card.view_order,plays:a.watches[t.episodes[0].id]?.plays}
-   const items=q.diagnostics.map(i=>({...common,category:q.id==='physics'?'physics_plausibility':'instruction_following',question_id:i.id,question:i.label,choice:ans.subscores[i.id],answer:answerText(i,ans),evidence:issue(ans.subscores[i.id])?ans.details[i.id]:null}))
+   const common={diagnostics:coreLabels(ans),physics_plausibility_score:Number(a.answers.physics.value)||null,instruction_following_score:Number(a.answers.instruction.value)||null,video_id:t.episodes[0].id,task_id:t.id,annotator_id:a.userId,rubric:a.scoreRubric,axis:q.id,score:ans.value==='unknown'?null:Number(ans.value),summary:ans.reason,language,instruction:q.id==='physics'?null:t.prompt,expected_zh:q.id==='physics'?null:t.card.expected_zh,views:t.card.view_order,plays:a.watches[t.episodes[0].id]?.plays}
+   const isOld=a.scoreRubric!=='rj2-vqa-2.5'
+   const items=(isOld?(q.id==='physics'?legacyPhysics:legacyInstruction):[]).map(i=>({...common,category:q.id==='physics'?'physics_plausibility':'instruction_following',question_id:i.id,question:i.label,choice:ans.subscores[i.id],answer:answerText(i,ans),evidence:issue(ans.subscores[i.id])?ans.details[i.id]:null}))
    if(q.id==='instruction'){
     items.push({...common,category:'spatial_deviation',question_id:'spatial_grounding',question:tr('相对位置、接触和朝向符合指令吗？','Do the spatial relations match the task?'),choice:ans.spatial,answer:spatialText(ans),segments:ans.segments||[]})
-    const f=ans.failure
+   }
+   const f=ans.failure
+   if(f?.type&&!(q.id==='physics'&&f.type==='none'&&!isOld)){
+    const pa=q.id==='physics'
     if(f.type==='none'||f.type==='unknown'||f.timing){
      const t=f.type==='none'?'na':f.timing||'unknown'
-     items.push({...common,category:'temporal_localization',question_id:'failure_onset',question:tr('最早何时能看出执行偏离目标？','When is the first deviation visible?'),choice:t,answer:t==='visible'?f.onset+' s · '+describe(f):temporalLabels[t],onset_s:t==='visible'?f.onset:null,evidence:failed(f.type)?{start:f.start,end:f.end,view:f.view,object:f.object,text:f.text}:null})
+     items.push({...common,category:'temporal_localization',question_id:pa?'physics_onset':'failure_onset',question:pa?tr('何时首次出现物理异常？','When is the first physical violation visible?'):tr('最早何时能看出执行偏离目标？','When is the first deviation visible?'),choice:t,answer:t==='visible'?f.onset+' s · '+describe(f):t==='na'?noEvent(q.id):temporalLabels[t],onset_s:t==='visible'?f.onset:null,evidence:failed(f.type)?{start:f.start,end:f.end,view:f.view,object:f.object,text:f.text}:null})
     }
-    items.push({...common,category:'failure_understanding',impact:f.impact||null,question_id:'failure_recovery',question:tr('首次失败在哪里？同局中是否恢复？','Where did execution first fail and did it recover?'),choice:f.type,answer:recoveryText(f),recovery:f.result||'na',evidence:failed(f.type)?f:null})
+    items.push({...common,category:'failure_understanding',impact:f.impact||null,question_id:pa?'physics_recovery':'failure_recovery',question:pa?tr('发生了哪种物理异常？后来是否恢复物理一致性？','What physical violation occurred and was consistency restored?'):tr('首次失败在哪里？同局中是否恢复？','Where did execution first fail and did it recover?'),choice:f.type,answer:recoveryText(f,q.id),recovery_evidence:f.after||null,recovery:f.result||'na',evidence:failed(f.type)?f:null})
    }
    return items
   })
