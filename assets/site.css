@@ -86,6 +86,8 @@ abbr.badge{display:block; width:100%; text-align:center; background:var(--theme)
 .edu{list-style:none;margin:0;padding:0}
 .edu li{display:flex;gap:.7rem;align-items:baseline;margin:0 0 .5rem}
 .edu .institution{opacity:.7;font-size:.92em}
+.chatbox{max-width:700px; margin:2rem auto 0; padding:1rem 1.4rem; border:1px solid var(--theme); border-radius:6px; text-align:center}
+.chatbox p{margin:0}
 .overview{margin:.4rem 0 0}
 .overview img{width:100%; height:auto; display:block; border:1px solid var(--divider); border-radius:8px}
 .overview figcaption{font-size:.85rem; color:var(--light); margin-top:.4rem; text-align:center}
