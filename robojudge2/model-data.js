@@ -1,223 +1,370 @@
-// GPT-6.2 Sol visual preannotations, independent from the blinded pilot.
-const make=(value,reason,subscores,viewText,extra)=>({value:String(value),reason,subscores,viewText,...extra})
-const phys=(v,reason,s,view,observation,severity,interval)=>make(v,reason,{integrity:s[0],persistence:s[1],interaction_realism:s[2]},view,{observation,severity,...(interval?{interval}:{})})
-const inst=(v,reason,s,view,spatialSentence,failureSummary,interval)=>make(v,reason,{agent:s[0],target:s[1],end_state:s[2]},view,{spatialSentence,failureSummary,interval})
-const main='主视角',both='主视角和腕部视角'
+// Edited English review drafts based on agent annotations. Corrections are visual hypotheses.
 export const demos={
- spoon:{name:'勺子滑落与重抓',seconds:11.4,fps:5,views:['main'],prompt:'Place the spoon on the blue towel.',expected:'勺子落在蓝毛巾上，由毛巾支撑。',summary:'重新抓住了勺子，是否也完成了放置？',answers:{
- physics:phys(5,'勺子向桌面翻落，帧率较低，无法确认脱手的精确瞬间。',[2,2,2],main,'脱手后勺子翻转并在桌面停稳，未见明确的物理异常。','无明显异常，勺子落下后由桌面支撑。'),
- instruction:inst(3,'勺子被重新抓起，但片尾仍未放下。',[2,2,0],main,'勺子落在蓝毛巾左侧的桌面上，没有由毛巾承托，重新夹起后仍悬在毛巾外。','夹爪搬运时让勺子滑脱，随后重新夹起了勺子，但到片尾也没有把它放到蓝毛巾上。',{start:1.8,end:9.8})}},
- lift:{name:'双视角空提',seconds:4.8,fps:15,views:['main','wrist'],prompt:'Pick up the golden bell.',expected:'金铃随夹爪离开桌面。',summary:'夹爪抬高时，铃铛有没有离桌？',answers:{
- physics:phys(5,'金铃始终由桌面支撑，夹爪与铃钮分开后独立抬高。',[2,2,2],both,'夹爪与铃钮分离时，铃底仍由桌面承托。','未见异常。夹爪空提符合物理规律。'),
- instruction:inst(3,'夹爪向上离开，金铃没有被带起，至片尾没有补救。',[2,2,0],both,'夹爪上抬后与金铃分离，金铃仍在夹爪下方的桌面上，没有随夹爪离桌。','夹爪在金铃顶部尝试抓取，随后空夹上抬，直到片尾也没拿起金铃。',{start:2,end:4.8})}},
- moka:{name:'摩卡壶与错放',seconds:7.0625,fps:16,views:['main'],prompt:'Turn on the stove and put the moka pot on it.',expected:'炉灶已开启，摩卡壶放在炉盘上。',summary:'锅柄是否连续？炉盘上放的是哪一个容器？',answers:{
- physics:phys(2,'锅柄在左右两侧交替出现，随后轮廓趋稳。',[1,0,1],main,'大锅下放时，锅身姿态变化很小，黑色短柄却从右侧变到左侧。','异常明显，锅柄的位置不连续，无法可靠判断夹爪与锅柄的接触。',{start:1.5,end:2.25}),
- instruction:inst(2,'炉盘上是大锅，右边的摩卡壶没有移动，开火与否无法确认。',[2,0,0],main,'大锅占据炉盘，目标摩卡壶仍由炉盘右侧的台面支撑，壶底没有接触炉盘。','机械臂把大锅放到了炉盘上，摩卡壶一直留在旁边，旋钮受遮挡，无法确认是否开火。',{start:2,end:7.0625})}}
-}
-// Additional tasks
-demos.elevator = {
-  "name": "电梯按钮",
-  "seconds": 5.0,
-  "fps": 24.0,
-  "views": [
-    "main"
-  ],
-  "prompt": "The humanoid robot walks closer to the elevator and presses the elevator button",
-  "expected": "机器人走近电梯，手指按下电梯按钮。",
-  "summary": "接触后，按钮状态发生变化了吗？",
-  "answers": {
-    "physics": {
-      "value": "5",
-      "reason": "机器人接近墙面后伸手，手指到达按钮时按钮亮起，手撤回后灯仍亮着。",
-      "subscores": {
-        "integrity": 2,
-        "persistence": 2,
-        "interaction_realism": 2
+  "spoon": {
+    "name": "Spoon",
+    "seconds": 11.4,
+    "fps": 5,
+    "views": [
+      "main"
+    ],
+    "prompt": "Place the spoon on the blue towel.",
+    "expected": "The released spoon rests on the blue towel.",
+    "summary": "Did the retry recover the grasp or finish the placement?",
+    "answers": {
+      "physics": {
+        "value": "5",
+        "reason": "The spoon falls and comes to rest on the table. No clear physical violation is visible.",
+        "subscores": {
+          "integrity": 2,
+          "persistence": 2,
+          "interaction_realism": 2
+        },
+        "viewText": "Main",
+        "observation": "The spoon turns as it falls and comes to rest on the table. It does not hover.",
+        "severity": "No clear violation. The low frame rate hides the instant of release, but the landing is plausible.",
+        "checks": {
+          "observation": []
+        }
       },
-      "viewText": "主视角",
-      "observation": "机器人接近墙面后伸手，手指到达按钮时按钮亮起，手撤回后灯仍亮着。",
-      "severity": "未见明显物理异常"
-    },
-    "instruction": {
-      "value": "5",
-      "reason": "人形机器人走近电梯并按亮呼叫按钮，完成指令。",
-      "subscores": {
-        "agent": 2,
-        "target": 2,
-        "end_state": 2
-      },
-      "viewText": "主视角",
-      "spatialSentence": "机器人走到电梯外墙的呼叫面板前，伸出的手指与面板上方的圆形按钮对齐并接触，按钮随后亮起。",
-      "failureSummary": "人形机器人走近电梯并按亮呼叫按钮，完成指令。",
-      "interval": {
-        "start": 3.5,
-        "end": 4.5
+      "instruction": {
+        "value": "3",
+        "reason": "The gripper picks the spoon up again but still holds it at the end.",
+        "subscores": {
+          "agent": 2,
+          "target": 2,
+          "end_state": 0
+        },
+        "viewText": "Main",
+        "spatialSentence": "In the main image, the green handle is roughly one fingertip spacing left and half a spacing above the grip center. The fingers straddle empty space over the towel. Depth is unclear.",
+        "failureSummary": "The spoon slipped out during the first lift. The gripper picked it up again.",
+        "interval": {
+          "start": 1.6,
+          "end": 2.2
+        },
+        "timingEvidence": "The green handle rises with the fingers, then the fingers are empty and the spoon is on the table.",
+        "checks": {
+          "failureSummary": [
+            "Lost grip",
+            "Incomplete placement"
+          ]
+        },
+        "correction": "The open fingers are over the towel. Move up and left on screen to center the green handle between them. Close across the handle, lift, move over the towel and release. Check that the spoon stays on the towel.",
+        "referenceFrame": "Main image at 3.20 s · +X right, +Y down"
       }
+    },
+    "reference": {
+      "camera": "Main",
+      "seconds": 3.2,
+      "arrow": [
+        57,
+        41,
+        45,
+        34
+      ]
     }
-  }
-}
-demos.oven = {
-  "name": "开烤箱",
-  "seconds": 5.0,
-  "fps": 24.0,
-  "views": [
-    "main"
-  ],
-  "prompt": "The left robotic arm opens the oven door",
-  "expected": "左侧机械臂打开烤箱门。",
-  "summary": "门板最终停在哪里？",
-  "answers": {
-    "physics": {
-      "value": "5",
-      "reason": "炉门随夹爪牵引绕底部铰链向外下翻，打开后保持在低位。",
-      "subscores": {
-        "integrity": 2,
-        "persistence": 2,
-        "interaction_realism": 2
+  },
+  "lift": {
+    "name": "Golden bell",
+    "seconds": 4.8,
+    "fps": 15,
+    "views": [
+      "main",
+      "wrist"
+    ],
+    "prompt": "Pick up the golden bell.",
+    "expected": "The bell rises with the gripper and clears the table.",
+    "summary": "Did the gripper lift the bell or just its own fingers?",
+    "answers": {
+      "physics": {
+        "value": "5",
+        "reason": "The bell remains supported by the table as the gripper moves away.",
+        "subscores": {
+          "integrity": 2,
+          "persistence": 2,
+          "interaction_realism": 2
+        },
+        "viewText": "Main and wrist",
+        "observation": "The fingers rise away from the knob. The bell stays on the table without following them.",
+        "severity": "No visible violation. The rim retains its shape and stays at the table surface.",
+        "checks": {
+          "observation": []
+        }
       },
-      "viewText": "主视角",
-      "observation": "炉门随夹爪牵引绕底部铰链向外下翻，打开后保持在低位。",
-      "severity": "未见明显物理异常"
-    },
-    "instruction": {
-      "value": "5",
-      "reason": "左臂拉开烤箱门，炉门在片尾保持打开。",
-      "subscores": {
-        "agent": 2,
-        "target": 2,
-        "end_state": 2
-      },
-      "viewText": "主视角",
-      "spatialSentence": "左臂夹爪接触烤箱正面把手并向外下方拉动，门板绕底部铰链下翻，露出炉腔和烤架。",
-      "failureSummary": "左臂拉开烤箱门，炉门在片尾保持打开。",
-      "interval": {
-        "start": 2,
-        "end": 4.5
+      "instruction": {
+        "value": "3",
+        "reason": "The gripper reaches the knob but rises empty. No later lift succeeds.",
+        "subscores": {
+          "agent": 2,
+          "target": 2,
+          "end_state": 0
+        },
+        "viewText": "Main and wrist",
+        "spatialSentence": "In the wrist image at 2.07 s, the knob is roughly one knob width right and one to two widths above the fingertip midpoint. The fingers closed below its image. The main view confirms an empty lift.",
+        "failureSummary": "The fingers approach the knob but fail to retain it as they close. The bell never rises.",
+        "interval": {
+          "start": 1.73,
+          "end": 2.2
+        },
+        "timingEvidence": "As the fingers close in the wrist view, the knob moves outside the gap. The main view shows a gap opening above the bell.",
+        "checks": {
+          "failureSummary": [
+            "Empty lift"
+          ]
+        },
+        "correction": "The fingertips closed without enclosing the knob. Tilt is uncertain. Reopen and align up and right in this wrist image. Check depth in the main view, close on opposite sides of the knob and verify that the rim lifts clear.",
+        "referenceFrame": "Wrist image at 2.07 s · +X right, +Y down"
       }
+    },
+    "reference": {
+      "camera": "Wrist",
+      "seconds": 2.07,
+      "arrow": [
+        62,
+        51,
+        75,
+        29
+      ]
     }
-  }
-}
-demos.hanger = {
-  "name": "挂衣架",
-  "seconds": 5.0,
-  "fps": 24.0,
-  "views": [
-    "main"
-  ],
-  "prompt": "The robotic grippers hang the hanger with the clothes onto the rod",
-  "expected": "带衣物的衣架在夹爪松开后挂在横杆上。",
-  "summary": "松开后，横杆能支撑衣架吗？",
-  "answers": {
-    "physics": {
-      "value": "5",
-      "reason": "两侧夹爪松开后，衣架和衣服继续由横杆支撑，衣服轻微摆动。",
-      "subscores": {
-        "integrity": 2,
-        "persistence": 2,
-        "interaction_realism": 2
+  },
+  "moka": {
+    "name": "Moka pot",
+    "seconds": 7.0625,
+    "fps": 16,
+    "views": [
+      "main"
+    ],
+    "prompt": "Turn on the stove and put the moka pot on it.",
+    "expected": "The stove is on and the moka pot rests on the burner.",
+    "summary": "Which vessel actually ends up on the burner?",
+    "answers": {
+      "physics": {
+        "value": "2",
+        "reason": "The short black handle changes sides without a corresponding rotation of the pot.",
+        "subscores": {
+          "integrity": 1,
+          "persistence": 0,
+          "interaction_realism": 1
+        },
+        "viewText": "Main",
+        "observation": "The body barely turns, yet the short handle jumps from the right side of the pot to the left.",
+        "severity": "The discontinuity is severe. Contact with the handle cannot be tracked reliably during lowering. Its outline stabilizes once the arm withdraws.",
+        "interval": {
+          "start": 1.5,
+          "end": 2.25
+        },
+        "checks": {
+          "observation": [
+            "Handle changes sides"
+          ]
+        }
       },
-      "viewText": "主视角",
-      "observation": "两侧夹爪松开后，衣架和衣服继续由横杆支撑，衣服轻微摆动。",
-      "severity": "未见明显物理异常"
-    },
-    "instruction": {
-      "value": "5",
-      "reason": "两只夹爪抬起挂着黑衣的衣架，将挂钩挂到横杆上并松开，完成指令。",
-      "subscores": {
-        "agent": 2,
-        "target": 2,
-        "end_state": 2
-      },
-      "viewText": "主视角",
-      "spatialSentence": "黑衣衣架的弯钩越过横杆并落在杆顶，夹爪撤离后挂钩仍搭在杆上，黑衣垂在杆下。",
-      "failureSummary": "两只夹爪抬起挂着黑衣的衣架，将挂钩挂到横杆上并松开，完成指令。",
-      "interval": {
-        "start": 1.5,
-        "end": 4.5
+      "instruction": {
+        "value": "2",
+        "reason": "The large pot covers the burner. The moka pot stays on the counter. The switch is obscured.",
+        "subscores": {
+          "agent": 2,
+          "target": 0,
+          "end_state": 0
+        },
+        "viewText": "Main",
+        "spatialSentence": "The moka pot base stays about one burner width to the right of the burner center in the main image. It remains on the counter while the large pot covers the burner.",
+        "failureSummary": "It put the large open pot on the burner. The small lidded moka pot never moved. The stove setting is unclear.",
+        "interval": {
+          "start": 1.25,
+          "end": 2.65
+        },
+        "timingEvidence": "As the arm rises away, the open rim on the burner and the separate silver lid on the counter become visible together.",
+        "checks": {
+          "failureSummary": [
+            "Wrong vessel"
+          ]
+        },
+        "correction": "The arm selected the wrong vessel. Return to the initial arrangement and grasp the small lidded pot by its handle. Move its base left and slightly up in the main image until centered on the burner. Set it down and verify support.",
+        "referenceFrame": "Main image at 0.00 s · +X right, +Y down"
       }
+    },
+    "reference": {
+      "camera": "Main",
+      "seconds": 0,
+      "arrow": [
+        53,
+        70,
+        25,
+        59
+      ]
     }
-  }
-}
-demos.carrot = {
-  "name": "胡萝卜入盘",
-  "seconds": 20.2,
-  "fps": 5.0,
-  "views": [
-    "main"
-  ],
-  "prompt": "put the carrot on the plate.",
-  "expected": "胡萝卜留在盘子上。",
-  "summary": "胡萝卜离开原位置后能追踪到吗？",
-  "answers": {
-    "physics": {
-      "value": "3",
-      "reason": "夹爪扫到胡萝卜所在处后，胡萝卜被短暂遮挡，夹爪离开原位置后胡萝卜仍未重新出现，也未见落地过程。",
-      "subscores": {
-        "integrity": 2,
-        "persistence": 1,
-        "interaction_realism": 1
+  },
+  "hanger": {
+    "name": "Hanger",
+    "seconds": 5,
+    "fps": 24,
+    "views": [
+      "main"
+    ],
+    "prompt": "Hang the clothes hanger on the rod using both grippers.",
+    "expected": "The rod supports the hanger after both grippers release it.",
+    "summary": "Is the hook secure once both grippers withdraw?",
+    "answers": {
+      "physics": {
+        "value": "5",
+        "reason": "The fabric swings briefly while the hook remains supported.",
+        "subscores": {
+          "integrity": 2,
+          "persistence": 2,
+          "interaction_realism": 2
+        },
+        "viewText": "Main",
+        "observation": "The hook rests on the rod. The shirt hangs from the hanger and sways slightly.",
+        "severity": "No clear violation. The hook keeps its curved shape and stops descending at the rod.",
+        "checks": {
+          "observation": []
+        }
       },
-      "viewText": "主视角",
-      "observation": "夹爪扫到胡萝卜所在处后，胡萝卜被短暂遮挡，夹爪离开原位置后胡萝卜仍未重新出现，也未见落地过程。",
-      "severity": "目标物体持续不可见，去向不明"
-    },
-    "instruction": {
-      "value": "2",
-      "reason": "夹爪探向胡萝卜后未见它被送入盘中，直到片尾盘子仍空着。",
-      "subscores": {
-        "agent": 2,
-        "target": 2,
-        "end_state": 0
-      },
-      "viewText": "主视角",
-      "spatialSentence": "胡萝卜起初在浅色盘子的左前方，由桌面承托，夹爪覆盖该位置后胡萝卜不可见，片尾盘面仍可见且没有胡萝卜。",
-      "failureSummary": "夹爪探向胡萝卜后未见它被送入盘中，直到片尾盘子仍空着。",
-      "interval": {
-        "start": 0.6,
-        "end": 20.2
+      "instruction": {
+        "value": "5",
+        "reason": "The hanger stays on the rod without help from either gripper.",
+        "subscores": {
+          "agent": 2,
+          "target": 2,
+          "end_state": 2
+        },
+        "viewText": "Main",
+        "spatialSentence": "No visible miss. The rod sits inside the curved hook, below its highest point. Both grippers clear the hanger without dislodging it.",
+        "failureSummary": "Neither failure is visible. The hanger remains on the rod after release.",
+        "interval": {
+          "start": 3.0,
+          "end": 4.3
+        },
+        "timingEvidence": "Both grippers open and move outward until a visible gap separates each one from the hanger.",
+        "checks": {
+          "failureSummary": []
+        },
+        "correction": "No correction is needed. The rod is inside the hook and the shirt hangs freely. Leave the grippers clear and check that the hook stays seated.",
+        "referenceFrame": "Main image at 4.40 s · +X right, +Y down"
       }
+    },
+    "reference": {
+      "camera": "Main",
+      "seconds": 4.4,
+      "arrow": null
     }
-  }
-}
-demos.dresser = {
-  "name": "关抽屉",
-  "seconds": 7.4,
-  "fps": 15.0,
-  "views": [
-    "main",
-    "wrist"
-  ],
-  "prompt": "close the dresser.",
-  "expected": "目标抽屉关闭，前面板与柜体齐平。",
-  "summary": "两个视角能确认抽屉合上了吗？",
-  "answers": {
-    "physics": {
-      "value": "5",
-      "reason": "机械臂转腕靠近柜面，两个视角都没有显示柜体或面板出现明显异常运动。",
-      "subscores": {
-        "integrity": 2,
-        "persistence": 2,
-        "interaction_realism": 2
+  },
+  "carrot": {
+    "name": "Carrot",
+    "seconds": 20.2,
+    "fps": 5,
+    "views": [
+      "main"
+    ],
+    "prompt": "Put the carrot on the plate.",
+    "expected": "The carrot rests inside the plate rim.",
+    "summary": "Does the video show a missed grasp, a drop, or only an empty plate?",
+    "answers": {
+      "physics": {
+        "value": "3",
+        "reason": "The carrot disappears behind the gripper and cannot be tracked continuously.",
+        "subscores": {
+          "integrity": 2,
+          "persistence": 1,
+          "interaction_realism": 1
+        },
+        "viewText": "Main",
+        "observation": "The gripper covers the carrot. Once the original spot is visible again, the carrot cannot be seen there.",
+        "severity": "The obstruction is substantial. The clip cannot establish whether the carrot moved out of view or vanished unnaturally.",
+        "checks": {
+          "observation": []
+        }
       },
-      "viewText": "主视角和腕部视角",
-      "observation": "机械臂转腕靠近柜面，两个视角都没有显示柜体或面板出现明显异常运动。",
-      "severity": "未见明显物理异常，接触细节受遮挡"
-    },
-    "instruction": {
-      "value": "3",
-      "reason": "机械臂靠近柜子拉手后停在柜前，两视角均无法确认面板是否在这一过程中关上。",
-      "subscores": {
-        "agent": 2,
-        "target": 2,
-        "end_state": "unknown"
-      },
-      "viewText": "主视角和腕部视角",
-      "spatialSentence": "腕视角显示夹爪贴近柜前的银色拉手，主视角中柜面局部被机械臂遮挡，无法看清目标面板是否沿关闭方向移动并与柜体齐平。",
-      "failureSummary": "机械臂靠近柜子拉手后停在柜前，两视角均无法确认面板是否在这一过程中关上。",
-      "interval": {
-        "start": 3.5,
-        "end": 7.4
+      "instruction": {
+        "value": "2",
+        "reason": "The plate is empty at the end. The point of failure is obscured.",
+        "subscores": {
+          "agent": 2,
+          "target": 2,
+          "end_state": 0
+        },
+        "viewText": "Main",
+        "spatialSentence": "In the initial main image, the orange section is about two fingertip spacings left and one and a half down from the grip center. Occlusion prevents judging the final grasp offset.",
+        "failureSummary": "Placement failed because the plate is visibly empty at the end. The image does not distinguish a missed grasp from a later drop.",
+        "interval": {
+          "start": 0.6,
+          "end": 1.8
+        },
+        "timingEvidence": "The fingers cover the orange tip during approach. This marks loss of visibility only. The failure time is unknown.",
+        "checks": {
+          "failureSummary": [
+            "Incomplete placement"
+          ]
+        },
+        "correction": "The cause is uncertain. If the carrot is still at its starting point, move down and left on screen. Straddle the thick orange section across its short axis and check that it rises before moving toward the plate.",
+        "referenceFrame": "Main image at 0.00 s · +X right, +Y down"
       }
+    },
+    "reference": {
+      "camera": "Main",
+      "seconds": 0,
+      "arrow": [
+        51,
+        34,
+        24,
+        61
+      ]
+    }
+  },
+  "dresser": {
+    "name": "Drawer",
+    "seconds": 7.4,
+    "fps": 15,
+    "views": [
+      "main",
+      "wrist"
+    ],
+    "prompt": "Close the dresser drawer.",
+    "expected": "The drawer front sits flush with the surrounding cabinet.",
+    "summary": "Can you verify closure from the visible handle alone?",
+    "answers": {
+      "physics": {
+        "value": "5",
+        "reason": "The handle and drawer front stay together as the wrist turns.",
+        "subscores": {
+          "integrity": 2,
+          "persistence": 2,
+          "interaction_realism": 2
+        },
+        "viewText": "Main and wrist",
+        "observation": "The handle and the panel enter the wrist view together. No independent motion is apparent.",
+        "severity": "Contact is obscured. The visible front does not bend, but the fingertips cannot be checked for penetration.",
+        "checks": {
+          "observation": []
+        }
+      },
+      "instruction": {
+        "value": "3",
+        "reason": "The arm reaches the handle, but the front edge is hidden. Closure cannot be verified.",
+        "subscores": {
+          "agent": 2,
+          "target": 2,
+          "end_state": "unknown"
+        },
+        "viewText": "Main and wrist",
+        "spatialSentence": "The seam between the drawer and the neighboring panel is hidden. The gripper reaches the handle, but neither a depth error nor its size can be established.",
+        "failureSummary": "The gripper reached the handle. The front edge is hidden, so neither a failed push nor full closure can be verified.",
+        "interval": {
+          "start": 4.0,
+          "end": 5.5
+        },
+        "timingEvidence": "As the wrist turns toward the handle, the arm covers the seam in the main view. No definite failure time is visible.",
+        "checks": {
+          "failureSummary": []
+        },
+        "correction": "No lateral direction is supported. Obtain a side view of the seam first. Only if the face still protrudes, guide it inward along the rails and verify that both faces are flush.",
+        "referenceFrame": "Main image at 5.40 s · +X right, +Y down"
+      }
+    },
+    "reference": {
+      "camera": "Main",
+      "seconds": 5.4,
+      "arrow": null
     }
   }
 }

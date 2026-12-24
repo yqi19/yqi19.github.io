@@ -1,6 +1,6 @@
-import {tr,coreIds,opts} from './criteria.js?v=30'
-import {ratingComplete,axisComplete} from './rubric.js?v=30'
-import {mediaCard,attachPlayer,finished} from './player.js?v=30'
+import {tr,coreIds,opts} from './criteria.js?v=34'
+import {ratingComplete,axisComplete} from './rubric.js?v=34'
+import {mediaCard,attachPlayer,finished} from './player.js?v=34'
 const labels={
  integrity:[tr('主体结构','Agent consistency'),tr('手指、连杆和夹爪完整，无扭曲或断裂。','Fingers, links and gripper keep their shape.')],
  persistence:[tr('场景与物体','Scene & object consistency'),tr('场景连贯，物体没有突然消失或复制。','No unexplained disappearance or duplication.')],
@@ -24,7 +24,7 @@ function axis(q,a,esc){
  return `<fieldset class="axis-sheet" data-axis="${q.id}" disabled>
  <legend>${q.label}<small>${pa?tr('仅看画面','Video only'):tr('对照指令和首帧','Instruction & first frame')}</small></legend>
  <div class="rating-line"><label for="${id}">${tr('评分','Score')} (1–5) <output for="${id}">${a.value||'–'}</output></label><span class="score-hint" aria-live="polite"></span>
- <details><summary>${tr('评分标准','Rubric')}</summary><dl>${q.options.map(o=>`<dt>${o.value} · ${esc(o.label)}</dt><dd>${esc(o.detail)}</dd>`).join('')}</dl></details></div>
+ <details><summary>${tr('评分标准','Review standard')}</summary><dl>${q.options.map(o=>`<dt>${o.value} · ${esc(o.label)}</dt><dd>${esc(o.detail)}</dd>`).join('')}</dl></details></div>
  <div class="score-slider"><input id="${id}" aria-label="${q.label}" type="range" min="1" max="5" step="1" value="${a.value||3}">
  <div>${q.options.map(o=>`<button type="button" data-level="${o.value}" title="${esc(o.detail)}">${o.value}</button>`).join('')}</div></div>
  <div class="tri-grid">${coreIds[q.id].map(id=>tri(id,a)).join('')}</div>

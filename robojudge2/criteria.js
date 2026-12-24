@@ -1,7 +1,8 @@
-import {language} from './i18n.js?v=8'
-import {tr} from './lang.js?v=30'
+import {promptFor} from './prompts.js?v=34'
+import {language} from './i18n.js?v=34'
+import {tr} from './lang.js?v=34'
 export {tr}
-import {spatialReady,spatialText} from './spatial.js?v=30'
+import {spatialReady,spatialText} from './spatial.js?v=34'
 const collect=rows=>rows.map(([id,zh,en,hint,hintEn])=>({id,label:tr(zh,en),criterion:tr(hint,hintEn)}))
 export const legacyPhysics=collect([
  ['integrity','操作主体的结构稳定吗？','Does the actor keep its structure?','手指、连杆或夹爪是否变形、增减或断开。','Check for warped, missing or extra fingers, joints or links.'],
@@ -66,7 +67,7 @@ export const vague=s=>!s?.trim()||/^(其他|其它|其他失败|其它失败|oth
 export function missing(q,a){
  if(!q?.diagnostics)return 0
  return q.id==='physics'?Number(vague(a?.observation))+Number(vague(a?.severity)):
-  Number(!spatialReady(a)||vague(spatialText(a)))+Number(vague(a?.failureSummary))
+  Number(!spatialReady(a)||vague(spatialText(a)))+Number(vague(a?.failureSummary))+Number(vague(a?.timingEvidence))+Number(vague(a?.correction))+Number(vague(a?.referenceFrame))+Number(a?.checks?.failureSummary?.includes('Other failure')&&vague(a?.otherFailure)||0)
 }
 export function describe(d){
  return d?.text ? (d.start+'–'+d.end+' s · '+cameras[d.view]+' · '+d.object+' — '+d.text) : ''
@@ -86,7 +87,16 @@ export function records(tasks,rows){
   if(!t)return []
   return t.questions.flatMap(q=>{
    const ans=a.answers[q.id]
-   const common={all_diagnostics:{...coreLabels(a.answers.physics),...coreLabels(a.answers.instruction)},physics_reason:a.answers.physics.reason,instruction_reason:a.answers.instruction.reason,diagnostics:coreLabels(ans),physics_plausibility_score:Number(a.answers.physics.value)||null,instruction_following_score:Number(a.answers.instruction.value)||null,video_id:t.episodes[0].id,task_id:t.id,annotator_id:a.userId,rubric:a.scoreRubric,axis:q.id,score:ans.value==='unknown'?null:Number(ans.value),summary:ans.reason,language,instruction:q.id==='physics'?null:t.prompt,expected_zh:q.id==='physics'?null:t.card.expected_zh,views:t.card.view_order,plays:a.watches[t.episodes[0].id]?.plays}
+   const common={all_diagnostics:{...coreLabels(a.answers.physics),...coreLabels(a.answers.instruction)},physics_reason:a.answers.physics.reason,instruction_reason:a.answers.instruction.reason,diagnostics:coreLabels(ans),physics_plausibility_score:Number(a.answers.physics.value)||null,instruction_following_score:Number(a.answers.instruction.value)||null,video_id:t.episodes[0].id,task_id:t.id,annotator_id:a.userId,rubric:a.scoreRubric,axis:q.id,score:ans.value==='unknown'?null:Number(ans.value),summary:ans.reason,language,instruction:q.id==='physics'?null:t.prompt,expected_zh:q.id==='physics'||t.card.expected_en?null:t.card.expected_zh,expected_en:q.id==='physics'?null:t.card.expected_en||null,views:t.card.view_order,plays:a.watches[t.episodes[0].id]?.plays}
+   if(a.scoreRubric==='rj2-vqa-3.2'){
+    const items=q.id==='physics'?
+    [['physics_plausibility','physics_observation','observation'],['physics_plausibility','physics_severity','severity']]:
+    [['failure_understanding','failure_understanding','failureSummary'],['temporal_localization','timing_evidence','timingEvidence'],['spatial_deviation','spatial_understanding','spatialSentence'],['spatial_correction','cause_and_correction','correction']]
+    return items.map(([category,question_id,k])=>{
+     const prompt=promptFor(t.card.id,k)
+     return {...common,category,question_id,reference_frame:q.id==='instruction'?ans.referenceFrame:null,question:prompt.text,choices:prompt.options,selected:ans.checks?.[k]||[],answer:ans[k],other_failure:k==='failureSummary'?ans.otherFailure||null:null,view:ans.viewText||null,interval:ans.interval||null}
+    })
+   }
    if(a.scoreRubric==='rj2-vqa-3.0'){
     const items=q.id==='physics'?[
       ['physics_plausibility','physics_observation',tr('画面中发生了什么物理异常？','What physical violation is visible?'),ans.observation],

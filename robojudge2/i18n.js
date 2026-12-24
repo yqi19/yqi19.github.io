@@ -379,7 +379,7 @@ const explicit = params.get("lang");
 const supported = value => value === "zh" || value === "en";
 let saved;
 try { saved = localStorage.getItem(key); } catch {}
-export const language = supported(explicit) ? explicit : supported(saved) ? saved : "zh";
+export const language = "en";
 if (supported(explicit)) {
   try { localStorage.setItem(key, explicit); } catch {}
 }
@@ -389,11 +389,7 @@ export function t(text) {
   return language === "en" && Object.hasOwn(english, text) ? english[text] : text;
 }
 
-export function languagePicker() {
-  return `<label class="language-picker"><span class="sr-only">${t("语言")}</span>
-    <select data-language><option value="zh" ${language==="zh"?"selected":""}>中文</option>
-    <option value="en" ${language==="en"?"selected":""}>English</option></select></label>`;
-}
+export function languagePicker(){return ""}
 
 export function bindLanguagePicker(root, beforeChange=()=>{}) {
   const picker=root.querySelector("[data-language]");

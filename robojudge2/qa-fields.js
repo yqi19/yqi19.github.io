@@ -1,5 +1,5 @@
-import { t as msg } from "./i18n.js?v=8";
-import { clipDuration, validEvidence } from "./qa.js?v=30";
+import { t as msg } from "./i18n.js?v=34";
+import { clipDuration, validEvidence } from "./qa.js?v=34";
 
 export function qaEvidenceMarkup(q, answer, episodes, label, esc) {
   return `<div class="qa-evidence"><h3>${msg("标证据")}</h3>

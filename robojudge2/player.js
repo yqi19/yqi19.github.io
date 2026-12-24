@@ -1,6 +1,7 @@
-import {tr} from './criteria.js?v=30'
+import {loadMedia} from './media-source.js?v=34'
+import {tr} from './criteria.js?v=34'
 export const VIDEO_BASE='https://yqi19-robojudge2-vqa.static.hf.space/videos/'
-import { t as msg } from "./i18n.js?v=4";
+import { t as msg } from "./i18n.js?v=34";
 
 const clamp = (n,min,max)=>Math.max(min,Math.min(max,n));
 const stamp = (n) => {
@@ -33,7 +34,7 @@ export function finished(view) {
 export function mediaCard(episode, label, esc, reviewing=false) {
   return `<section class="panel media-panel" data-episode="${episode.id}">
   <div class="media-top"><strong>${esc(label)}${episode.views[0].format?" · "+esc(episode.views[0].label):""}${episode.views.length>1?msg(" · 同步视角"):""}</strong><span data-watched class="badge" ${reviewing?"hidden":""}>${msg("待观看")}</span></div>
-  <div class="${episode.views.length>1?"paired":""}">${episode.views.map(asset=>`<div class="media-box"><video src="${asset.url??(asset.format==="mp4"?VIDEO_BASE+asset.id+".mp4":"./media/"+asset.id+".webm")}" poster="${asset.poster??("./media/"+asset.id+".jpg")}" preload="auto" muted playsinline aria-label="${esc(label+" "+asset.label)}"></video>${episode.views.length>1?`<span class="angle">${esc(asset.label)}</span>`:""}</div>`).join("")}</div>
+  <div class="${episode.views.length>1?"paired":""}">${episode.views.map(asset=>`<div class="media-box"><video data-media-src="${asset.url??(asset.format==="mp4"?VIDEO_BASE+asset.id+".mp4":"./media/"+asset.id+".webm")}" poster="${asset.poster??("./media/"+asset.id+".jpg")}" preload="auto" muted playsinline aria-label="${esc(label+" "+asset.label)}"></video>${episode.views.length>1?`<span class="angle">${esc(asset.label)}</span>`:""}</div>`).join("")}</div>
   <div class="toolbar"><button type="button" data-play class="btn tiny">${msg("播放")}</button><div class="track"><input class="timeline" type="range" min="0" max="6" step=".05" value="0" aria-label="${esc(label)}${msg("进度")}" data-seek></div><small class="metric" data-time>00:00 / 00:06</small></div>
   <div class="toolbar player-tools">
     <div class="inline"><button type="button" class="btn tiny" data-step="-0.5" aria-label="${msg("退后 0.5 秒")}">${msg("−0.5 秒")}</button><button type="button" class="btn tiny" data-step="0.5" aria-label="${msg("前进 0.5 秒")}">${msg("+0.5 秒")}</button></div>
@@ -57,6 +58,7 @@ export function attachPlayer(host, episode, label, watches, onChange, announce, 
   let previewEnd=null;
   let closed=false;
   let failed=false;
+  let scrubbing=false;
   let lastPersist=0;
   const events=new AbortController();
   const on=(el,name,handler)=>el.addEventListener(name,handler,{signal:events.signal});
@@ -84,7 +86,7 @@ export function attachPlayer(host, episode, label, watches, onChange, announce, 
       : episode.views.map(view=>view.label+" "+(watches[view.id]?.plays??0)+msg(" 次")).join(" · ");
     if(Number.isFinite(master.duration)){
       seek.max=String(master.duration);
-      if(!seek.matches(":active")) seek.value=String(master.currentTime);
+      if(!scrubbing && !seek.matches(":active")) seek.value=String(master.currentTime);
       time.textContent=master.currentTime.toFixed(2)+" / "+master.duration.toFixed(2)+" s";
     }
     play.textContent=master.paused?msg("播放"):msg("暂停");
@@ -123,13 +125,24 @@ export function attachPlayer(host, episode, label, watches, onChange, announce, 
     previewEnd=null;
     if(master.paused) begin(); else pause();
   });
-  on(seek,"input",()=>{previewEnd=null;jump(Number(seek.value));});
+  on(seek,"pointerdown",()=>{scrubbing=true;previewEnd=null});
+  on(seek,"input",()=>{
+    previewEnd=null;
+    const position=Number(seek.value);
+    jump(position);
+    if(Number.isFinite(master.duration))time.textContent=position.toFixed(2)+" / "+master.duration.toFixed(2)+" s";
+  });
+  function endDrag(){if(scrubbing){scrubbing=false;harvest(true)}}
+  on(window,"pointerup",endDrag);
+  on(window,"pointercancel",endDrag);
+  on(seek,"change",endDrag);
   host.querySelectorAll("[data-step]").forEach(step=>on(step,"click",()=>{
     previewEnd=null;pause();jump(master.currentTime+Number(step.dataset.step));harvest(true);
   }));
   on(document,"visibilitychange",()=>{if(document.hidden) pause();});
 
   videos.forEach((video,index)=>{
+    loadMedia(video);
     on(video,"loadedmetadata",()=>{
       if(!restored && videos.every(v=>Number.isFinite(v.duration))){
         jump(previousTime);restored=true;
@@ -155,7 +168,7 @@ export function attachPlayer(host, episode, label, watches, onChange, announce, 
 
   interval=setInterval(()=>{
     if(!master.paused){
-      if(videos.some(video=>video.readyState<2)){pause();return;}
+      if(scrubbing||videos.some(video=>video.seeking || video.readyState<2))return;
       for(const video of videos.slice(1)){
         if(!video.seeking && Math.abs(video.currentTime-master.currentTime)>.12){
           video.currentTime=clamp(master.currentTime,0,video.duration);
@@ -168,7 +181,7 @@ export function attachPlayer(host, episode, label, watches, onChange, announce, 
   harvest();
 
   return {
-    pause,
+    pause(){previewEnd=null;pause()},
     evidence(){
       if(!Number.isFinite(master.duration)) return null;
       const start=Math.round(clamp(master.currentTime-.5,0,Math.max(0,master.duration-2))*10)/10;

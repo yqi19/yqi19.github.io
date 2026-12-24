@@ -1,16 +1,17 @@
-import {tr} from './lang.js?v=30'
+import {tr} from './lang.js?v=34'
 export function addTimeline(root,player,card,answer,save){
  const host=root.querySelector('.media-panel'),video=host.querySelector('video')
  const bar=document.createElement('div')
  bar.className='edit-strip'
- bar.innerHTML=`<div class="strip-tools"><small>${tr('拖选证据片段（选填）','Drag to mark evidence (optional)')}</small><output></output><button class="btn tiny" data-loop>${tr('回放','Replay')}</button><button class="btn tiny" data-clear>${tr('清除','Clear')}</button></div>
+ bar.innerHTML=`<div class="strip-tools"><small>${tr('拖选证据片段','Drag to mark evidence (optional)')}</small><output></output><button class="btn tiny" data-loop>${tr('回放','Replay')}</button><button class="btn tiny" data-clear>${tr('清除','Clear')}</button></div>
  <div class="strip-rail" title="${tr('拖选时间段或拖动两端微调','Drag an interval or adjust the edges')}"><div class="strip-range"><i data-edge="start"></i><i data-edge="end"></i></div><b></b></div>`
  host.append(bar)
  const $=s=>bar.querySelector(s),rail=$('.strip-rail'),range=$('.strip-range')
- const duration=card.seconds
+ const duration=card.seconds, proof=root.querySelector('[data-time-proof]')
  let drag
  function show(d){
   const valid=d&&d.end>d.start
+  if(proof)proof.textContent=valid?d.start.toFixed(2)+' – '+d.end.toFixed(2)+' s':tr('在视频下方拖选片段','Drag under the video')
   range.hidden=!valid
   if(valid){range.style.left=(100*d.start/duration)+'%';range.style.width=(100*(d.end-d.start)/duration)+'%'}
   $('output').textContent=valid?d.start.toFixed(2)+' – '+d.end.toFixed(2)+' s':''
