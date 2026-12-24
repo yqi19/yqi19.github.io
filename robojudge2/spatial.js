@@ -1,5 +1,5 @@
-import {tr} from './lang.js?v=25'
-import {cameras} from './criteria.js?v=25'
+import {tr} from './lang.js?v=26'
+import {cameras} from './criteria.js?v=26'
 const e=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
 
 const unknown=tr('看不清','Unclear')

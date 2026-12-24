@@ -1,7 +1,7 @@
 import {language} from './i18n.js?v=8'
-import {tr} from './lang.js?v=25'
+import {tr} from './lang.js?v=26'
 export {tr}
-import {spatialReady,spatialText} from './spatial.js?v=25'
+import {spatialReady,spatialText} from './spatial.js?v=26'
 const collect=rows=>rows.map(([id,zh,en,hint,hintEn])=>({id,label:tr(zh,en),criterion:tr(hint,hintEn)}))
 export const legacyPhysics=collect([
  ['integrity','操作主体的结构稳定吗？','Does the actor keep its structure?','手指、连杆或夹爪是否变形、增减或断开。','Check for warped, missing or extra fingers, joints or links.'],
@@ -43,7 +43,7 @@ export const physicalFailures={
 }
 export const physicalRecovery={
  persistent:tr('异常持续到片尾','Persists to the end'),
- partial:tr('短暂改善或再次出现','Briefly improves or recurs'),
+ partial:tr('部分恢复或异常复发','Briefly improves or recurs'),
  recovered:tr('画面恢复物理一致性','Physical consistency restored'),
  unknown:tr('后续被遮挡或视频截断','Occluded or truncated')
 }
@@ -73,7 +73,7 @@ export function missing(q,a){
   const f=a?.failure
   if(failed(f?.type)&&(!f.timing || f.timing==='visible'&&(!Number.isFinite(f.onset)||f.onset<f.start||f.onset>f.end)))n++
   const scheme=schemes(q.id)
-  if(q.id==='physics'&&a?.value&&Number(a.value)<5&&f?.type==='none')n++
+  if(q.id==='physics'&&a?.value&&f?.type!=='unknown'&&((Number(a.value)<5&&f?.type==='none')||(Number(a.value)===5&&failed(f?.type))))n++
   if(!scheme.types[f?.type]||failed(f.type)&&(!scheme.effects[f.impact]||!evidenceOK(f,q.seconds)||!scheme.results[f.result]||retry(f.result)&&(!evidenceOK(f.after,q.seconds)||!later(f))))n++
  }
  return n
@@ -96,7 +96,7 @@ export function records(tasks,rows){
   if(!t)return []
   return t.questions.flatMap(q=>{
    const ans=a.answers[q.id]
-   const common={diagnostics:coreLabels(ans),physics_plausibility_score:Number(a.answers.physics.value)||null,instruction_following_score:Number(a.answers.instruction.value)||null,video_id:t.episodes[0].id,task_id:t.id,annotator_id:a.userId,rubric:a.scoreRubric,axis:q.id,score:ans.value==='unknown'?null:Number(ans.value),summary:ans.reason,language,instruction:q.id==='physics'?null:t.prompt,expected_zh:q.id==='physics'?null:t.card.expected_zh,views:t.card.view_order,plays:a.watches[t.episodes[0].id]?.plays}
+   const common={all_diagnostics:{...coreLabels(a.answers.physics),...coreLabels(a.answers.instruction)},physics_reason:a.answers.physics.reason,instruction_reason:a.answers.instruction.reason,diagnostics:coreLabels(ans),physics_plausibility_score:Number(a.answers.physics.value)||null,instruction_following_score:Number(a.answers.instruction.value)||null,video_id:t.episodes[0].id,task_id:t.id,annotator_id:a.userId,rubric:a.scoreRubric,axis:q.id,score:ans.value==='unknown'?null:Number(ans.value),summary:ans.reason,language,instruction:q.id==='physics'?null:t.prompt,expected_zh:q.id==='physics'?null:t.card.expected_zh,views:t.card.view_order,plays:a.watches[t.episodes[0].id]?.plays}
    const isOld=a.scoreRubric!=='rj2-vqa-2.5'
    const items=(isOld?(q.id==='physics'?legacyPhysics:legacyInstruction):[]).map(i=>({...common,category:q.id==='physics'?'physics_plausibility':'instruction_following',question_id:i.id,question:i.label,choice:ans.subscores[i.id],answer:answerText(i,ans),evidence:issue(ans.subscores[i.id])?ans.details[i.id]:null}))
    if(q.id==='instruction'){

@@ -1,7 +1,6 @@
-import {diagnosticForm,bindForm} from './forms.js?v=25'
-import {tr,coreIds,opts} from './criteria.js?v=25'
-import {ratingComplete,axisComplete} from './rubric.js?v=25'
-import {mediaCard,attachPlayer,finished} from './player.js?v=25'
+import {tr,coreIds,opts} from './criteria.js?v=26'
+import {ratingComplete,axisComplete} from './rubric.js?v=26'
+import {mediaCard,attachPlayer,finished} from './player.js?v=26'
 const labels={
  integrity:[tr('主体结构','Agent consistency'),tr('手指、连杆和夹爪完整，无扭曲或断裂。','Fingers, links and gripper keep their shape.')],
  persistence:[tr('场景与物体','Scene & object consistency'),tr('场景连贯，物体没有突然消失或复制。','No unexplained disappearance or duplication.')],
@@ -35,14 +34,11 @@ function axis(q,a,esc){
 export function sheet({host,task,assignment,preview,step,esc,notify,context,persist,advance,report,skip,links,completed,review}){
  const ep=task.episodes[0],asset=ep.views[0],questions=task.questions
  const answers=assignment.answers
- const both=preview||step===1
+ const both=true
  questions.forEach(q=>{(answers[q.id]??={}).subscores??={}})
  const ready=()=>finished(assignment.watches[asset.id])
- const required=preview?questions:[questions[step]]
- const complete=()=>required.every(q=>q.id==='physics'?axisComplete(q,answers.physics):ratingComplete(q,answers[q.id]))
- const pa=answers.physics
- const showEvent=()=>!!pa.value&&(+pa.value<5||Object.values(pa.subscores).some(x=>x===0||x===1)||pa.failure&&pa.failure.type!=='none')
- const clean=()=>+pa.value===5&&Object.values(pa.subscores).some(x=>x===0||x===1)
+ const required=questions
+ const complete=()=>required.every(q=>ratingComplete(q,answers[q.id]))
 
  host.innerHTML=`<div class="sheet">
  <div class="sheet-bar"><div class="inline"><h1>${review?tr('校对评分','Check ratings'):preview?tr('标注预览','Preview'):tr('视频标注','Annotate')}</h1><span class="badge">${task.id}</span><span class="badge">${task.card.seconds} s</span>
@@ -53,29 +49,22 @@ export function sheet({host,task,assignment,preview,step,esc,notify,context,pers
  <span id="watch-note"></span></aside>
  ${mediaCard(ep,tr('待评视频','Video to rate'),esc)}</div>
  ${axis(questions[0],answers.physics,esc)}
- <fieldset class="pa-extra" data-extra-pa hidden disabled>${diagnosticForm(questions[0],answers.physics,task.card)}</fieldset>
- <p class="pa-check" data-check hidden>${tr('5 分表示无可见物理异常。请核对分数、诊断和异常类型。','A 5 indicates no visible physical violation. Check the rating, diagnostics and event.')}</p>
  ${both?`<section class="instruction-slab" id="task-instruction"><h3>${tr('任务指令','Task instruction')}</h3>${context(task)}</section>
  ${axis(questions[1],answers.instruction,esc)}`:`<div class="next-gate">${tr('确认物理评分后显示任务指令和指令评分。','The instruction appears after you confirm physics.')}</div>`}
  <div class="sheet-status"><span id="requirements"></span><span id="saved"></span></div>
- <div class="sheet-actions"><button class="btn primary" type="button" id="submit" disabled>${both?tr('继续到指令 VQA →','Instruction VQA →'):tr('确认物理评分，查看指令 →','Confirm physics & show task →')}</button>
+ <div class="sheet-actions"><button class="btn primary" type="button" id="submit" disabled>${both?tr('第 2 页 · 物理 QA →','2 · Physics QA →'):tr('确认物理评分，查看指令 →','Confirm physics & show task →')}</button>
  ${preview?`<a class="btn" href="./">${tr('返回首页','Home')}</a>`:`<button type="button" class="btn" data-defer>${tr('稍后再标','Skip for now')}</button><button type="button" class="btn danger" data-action="report">${tr('报告问题','Report')}</button>`}</div>
  </section></div>`
  const $=sel=>host.querySelector(sel)
  function gate(){
   const watched=ready()
-  const extra=$('[data-extra-pa]')
-  if(!showEvent()&&+pa.value===5&&pa.failure?.type!=='none')pa.failure={type:'none'}
-  if(showEvent()&&+pa.value<5&&pa.failure?.type==='none'){delete pa.failure;extra.querySelector('[data-failure]').value='';extra.querySelector('[data-incident]').innerHTML=''}
-  extra.hidden=!showEvent()
-  extra.disabled=!watched||(!preview&&step===1)
-  extra.querySelector('[data-failure] option[value="none"]').disabled=+pa.value<5
-  $('[data-check]').hidden=!(clean()||(+pa.value===5&&pa.failure?.type!=='none'))
-
-  $('#watch-note').textContent=watched?tr('✓ 已完整观看','✓ Watched'):tr('看完后解锁评分','Watch to unlock')
-  for(const box of host.querySelectorAll('[data-axis]'))box.disabled=!watched||(!preview&&step===1&&box.dataset.axis==='physics')
+  $('#watch-note').textContent=watched?tr('✓ 已完整观看','✓ Watched'):tr('文字随时可改，完整观看后确认评分','Edit notes anytime. Watch to rate.')
+  for(const box of host.querySelectorAll('[data-axis]')){
+    box.disabled=false
+    box.querySelectorAll('input, [data-level]').forEach(el=>el.disabled=!watched)
+  }
   $('#requirements').textContent=!watched?tr('先看完整段视频','Watch the full clip'):!complete()?tr('请选总分、各项诊断并写出证据','Complete each rating, checklist and note'):tr('✓ 评分已填完','✓ Ratings complete')
-  $('#submit').disabled=!watched||!complete()||!$('[data-check]').hidden
+  $('#submit').disabled=!watched||!complete()
  }
  function save(){
   gate()
@@ -100,11 +89,10 @@ export function sheet({host,task,assignment,preview,step,esc,notify,context,pers
   box.querySelector('textarea').oninput=e=>{a.reason=e.target.value;save()}
   refresh()
  }
- $('#submit').onclick=()=>{if(ready()&&complete()&&$('[data-check]').hidden)advance()}
+ $('#submit').onclick=()=>{if(ready()&&complete())advance()}
  if(!preview){$('[data-action=report]').onclick=report;$('[data-defer]').onclick=skip}
  gate()
- if(!preview&&step===1)requestAnimationFrame(()=>$('#task-instruction')?.scrollIntoView({block:'center'}))
  const player=attachPlayer($('.media-panel'),ep,asset.label,assignment.watches,save,notify)
- bindForm(host,questions[0],pa,task.card,player,save,notify)
+
  return player
 }

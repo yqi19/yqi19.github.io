@@ -1,7 +1,7 @@
-import { ROUND, TASKS, taskQueue, SCORE_RUBRIC, axisComplete, ratingComplete } from "./rubric.js?v=25";
+import { ROUND, TASKS, taskQueue, SCORE_RUBRIC, axisComplete, ratingComplete } from "./rubric.js?v=26";
 import { t } from "./i18n.js?v=8";
-import { isQaTask, qaStatus } from "./qa.js?v=25";
-import { finished } from "./player.js?v=25";
+import { isQaTask, qaStatus } from "./qa.js?v=26";
+import { finished } from "./player.js?v=26";
 
 const KEY = "rj2-eval-21-v1";
 const SESSION = "rj2-eval-21-user";
@@ -107,15 +107,14 @@ function canScore(task,assignment) {
 export function advance(assignment,step) {
   const task=TASKS.find(t=>t.id===assignment.taskId);
   const prev={...assignment};
-  if(!canScore(task,assignment)||!axisComplete(task.questions[0],assignment.answers.physics)||
-    (step>=1&&(!assignment.physicsLocked||!ratingComplete(task.questions[1],assignment.answers.instruction)))||
-    (step===2&&(!assignment.instructionLocked||!axisComplete(task.questions[0],assignment.answers.physics)))){
+  if(!canScore(task,assignment)||!task.questions.every(q=>ratingComplete(q,assignment.answers[q.id]))||
+    (step===2&&(!assignment.physicsLocked||!assignment.instructionLocked||!axisComplete(task.questions[0],assignment.answers.physics)))){
     throw new Error(t("无法保存当前评分。"));
   }
   assignment.scoreRubric=SCORE_RUBRIC;
   assignment.physicsLocked=true;
-  assignment.instructionLocked=step>=1;
-  assignment.physicsQaDone=step>=1;
+  assignment.instructionLocked=true;
+  assignment.physicsQaDone=step===2;
   if(!persist()){
     for(const key of ['physicsLocked','instructionLocked','physicsQaDone','scoreRubric']) assignment[key]=prev[key];
     throw new Error(t("草稿未能保存，请保留当前页面。"));

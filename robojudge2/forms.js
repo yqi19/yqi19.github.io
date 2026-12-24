@@ -1,4 +1,4 @@
-import {tr,schemes,noEvent,later,temporalLabels,opts,issue,cameras,failed,retry,describe,evidenceOK} from './criteria.js?v=25'
+import {tr,schemes,noEvent,later,temporalLabels,opts,issue,cameras,failed,retry,describe,evidenceOK} from './criteria.js?v=26'
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
 const options=(dict,value)=>Object.entries(dict).map(([k,v])=>`<option value="${k}" ${k===value?'selected':''}>${esc(v)}</option>`).join('')
 function evidence(key,d,card,after=false,pa=false){
@@ -37,7 +37,7 @@ function incident(f,card,id){
  const pa=id==='physics'
  const {effects,results}=schemes(id)
  const title=`<h3 class="time-title"><small>Q${pa?2:3} · Temporal Localization</small><br>${pa?tr('何时首次出现物理异常？','When is the first physical violation visible?'):tr('最早何时能看出执行偏离目标？','When is the first deviation visible?')}</h3>`
- if(!failed(f?.type))return f?.type?title+`<p class="qa-note">${f.type==='none'?noEvent(id):temporalLabels.unknown}</p>`:''
+ if(!failed(f?.type))return f?.type?`<p class="qa-note">${f.type==='none'?noEvent(id):temporalLabels.unknown}</p>`:''
  return `<label>${pa?tr('物理异常有多严重？','How severe was the violation?'):tr('对当前步骤有多大影响？','How was the step affected?')}<select data-impact><option value="">${tr('请选择','Choose')}</option>${options(effects,f.impact)}</select></label>`+evidence('failure',f,card)+`<select aria-label="Recovery" data-result><option value="">${tr('后来发生了什么？','What happened next?')}</option>${options(results,f.result)}</select><div data-after>${retry(f.result)?evidence('after',f.after,card,true,pa):''}</div>
  ${title}
  <p class="secondary">${tr('选首次看清问题的时刻，落在上面的异常片段内。','Mark the first visible sign within the failure interval.')}</p>

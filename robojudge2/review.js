@@ -1,5 +1,5 @@
-import {demos} from './model-data.js?v=25'
-import {tr,cameras} from './criteria.js?v=25'
+import {demos} from './model-data.js?v=26'
+import {tr,cameras} from './criteria.js?v=26'
 const model='gpt-6.2-sol'
 const date=()=>new Date().toISOString()
 export function reviewSetup(base){
@@ -32,7 +32,7 @@ export function bindReview(root,r,players,notify){
   for(let i=0;i<60&&(video.seeking||video.readyState<2);i++)await new Promise(ok=>setTimeout(ok,50))
   if(video.readyState<2||video.seeking){notify('视频仍在加载，请稍后重试。');return}
   const dialog=document.createElement('dialog');dialog.className='point-dialog'
-  dialog.innerHTML=`<h2>模型预标 · ${f.time} s　主视角</h2><p>A　${seg.object}　　 B　${seg.target}</p><div class="point-frame"><canvas width="${f.width}" height="${f.height}"></canvas><div>${f.points.map(([x,y],i)=>`<b style="left:${100*x}%;top:${100*y}%">${i?'B':'A'}</b>`).join('')}</div></div><p>${seg.note}</p><p>要修订标记，请在指令 VQA 的「查看标点」里重标。</p><button class="btn primary" type="button">关闭</button>`
+  dialog.innerHTML=`<h2>模型预标 · ${f.time} s　主视角</h2><p>A　${seg.object}　　 B　${seg.target}</p><div class="point-frame"><canvas width="${f.width}" height="${f.height}"></canvas><div>${f.points.map(([x,y],i)=>`<b style="left:${100*x}%;top:${100*y}%">${i?'B':'A'}</b>`).join('')}</div></div><p>${seg.note}</p><p>要修订标记，请在指令 QA 的「查看标点」里重标。</p><button class="btn primary" type="button">关闭</button>`
   document.body.append(dialog);dialog.onclose=()=>dialog.remove();dialog.querySelector('button').onclick=()=>dialog.close()
   dialog.querySelector('canvas').getContext('2d').drawImage(video,0,0,f.width,f.height,0,0,f.width,f.height)
   dialog.showModal()
