@@ -1,8 +1,8 @@
-import {promptFor} from './prompts.js?v=34'
-import {language} from './i18n.js?v=34'
-import {tr} from './lang.js?v=34'
+import {promptFor} from './prompts.js?v=35'
+import {language} from './i18n.js?v=35'
+import {tr} from './lang.js?v=35'
 export {tr}
-import {spatialReady,spatialText} from './spatial.js?v=34'
+import {spatialReady,spatialText} from './spatial.js?v=35'
 const collect=rows=>rows.map(([id,zh,en,hint,hintEn])=>({id,label:tr(zh,en),criterion:tr(hint,hintEn)}))
 export const legacyPhysics=collect([
  ['integrity','操作主体的结构稳定吗？','Does the actor keep its structure?','手指、连杆或夹爪是否变形、增减或断开。','Check for warped, missing or extra fingers, joints or links.'],

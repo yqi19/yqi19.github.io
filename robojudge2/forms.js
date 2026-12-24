@@ -1,5 +1,5 @@
-import {tr} from './lang.js?v=34'
-import {promptFor} from './prompts.js?v=34'
+import {tr} from './lang.js?v=35'
+import {promptFor} from './prompts.js?v=35'
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
 export function diagnosticForm(q,a,card){
  const pa=q.id==='physics'

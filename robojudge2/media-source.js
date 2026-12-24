@@ -6,10 +6,14 @@ export async function loadMedia(video){
  if(!url)return
  const small=/examples\/|RoboJudge2-Guide-|media\/s05/.test(url)
  const local=['localhost','127.0.0.1'].includes(location.hostname)
- if(!small&&!local){video.src=url;return}
+ let cached=null
+ if(!small){
+  try{cached=await (await caches.open('rj2-pilot-35')).match(new URL(url,document.baseURI).href)}catch{}
+  if(!cached&&!local){video.src=url;return}
+ }
  try{
   if(!localFiles.has(url)){
-   const download=fetch(url).then(r=>{
+   const download=(cached?Promise.resolve(cached):fetch(url)).then(r=>{
     if(!r.ok)throw new Error('Media unavailable')
     return r.blob()
    }).then(blob=>URL.createObjectURL(blob))

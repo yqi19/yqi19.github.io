@@ -1,5 +1,5 @@
-import {loadMedia} from './media-source.js?v=34'
-import {TASKS} from './rubric.js?v=34'
+import {loadMedia} from './media-source.js?v=35'
+import {TASKS} from './rubric.js?v=35'
 const [physics,instruction]=TASKS[0].questions
 const standards=q=>q.options.map(o=>`<li><b>${o.label}</b> · ${o.detail}</li>`).join('')
 document.title='Review standards · RoboJudge 2'
@@ -18,7 +18,7 @@ document.querySelector('#training-placeholder').innerHTML=`
  <li><b>Timing.</b> Drag below the clip to mark the first visible evidence and replay it. If the action is hidden, describe the occlusion. Mark a successful action as evidence of success.</li>
  <li><b>Spatial failure.</b> Identify the misaligned parts, name the camera and estimate the offset in object widths or fingertip spacings. Avoid metric distances and unsupported depth claims. A projection between two fingers does not establish a secure grip.</li>
  <li><b>Cause and correction.</b> Name the reference camera and frame. The image origin is top left. +X points right and +Y points down. State a proposed direction, a target and a visible check. If the direction or tilt is unclear, say so. Image arrows are suggestions and cannot be used as robot commands.</li></ol>
- <p>Use N/A for a stage never reached. Use Unclear for missing visual evidence. Your scores carry through to both QA pages. Export JSONL after reviewing the clip.</p>
+ <p>Use N/A for a stage never reached. Use Unclear for missing visual evidence. Your scores carry through to both QA pages. Choose Review &amp; submit, then Submit review. A JSONL backup downloads. A receipt confirms a successful upload to the private dataset. If offline, reopen this site in the same browser after reconnecting. Keep the backup until you see your receipt. If access is restricted, provide the file to your coordinator for import.</p>
  </section>
  <h2>Watch the 70-second walkthrough</h2><video controls playsinline preload="metadata" data-media-src="RoboJudge2-Guide-EN.mp4?v=34"></video>
 </main>`

@@ -1,7 +1,7 @@
-import {loadMedia} from './media-source.js?v=34'
-import {tr} from './criteria.js?v=34'
+import {loadMedia} from './media-source.js?v=35'
+import {tr} from './criteria.js?v=35'
 export const VIDEO_BASE='https://yqi19-robojudge2-vqa.static.hf.space/videos/'
-import { t as msg } from "./i18n.js?v=34";
+import { t as msg } from "./i18n.js?v=35";
 
 const clamp = (n,min,max)=>Math.max(min,Math.min(max,n));
 const stamp = (n) => {

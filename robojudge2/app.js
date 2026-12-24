@@ -1,20 +1,22 @@
-import {loadMedia} from './media-source.js?v=34'
-import {addTimeline} from './timeline.js?v=34'
-import {reviewSetup,reviewHeader,confirmReview,reviewer,directionCard} from './review.js?v=34'
-import {sheet} from './sheet.js?v=34'
-import {coreLabels} from './criteria.js?v=34'
+import {prepare,savePilot} from './offline.js?v=35'
+import {stageSubmission,send,watchUploads,status as uploadStatus,host as serviceURL} from './cloud.js?v=35'
+import {loadMedia} from './media-source.js?v=35'
+import {addTimeline} from './timeline.js?v=35'
+import {reviewSetup,reviewHeader,confirmReview,reviewer,directionCard} from './review.js?v=35'
+import {sheet} from './sheet.js?v=35'
+import {coreLabels} from './criteria.js?v=35'
 
-import {tr,records} from './criteria.js?v=34'
-import {diagnosticForm,bindForm} from './forms.js?v=34'
-import { t as msg, languagePicker, bindLanguagePicker, localeURL, demoName } from "./i18n.js?v=34";
-import { isQaTask, qaStatus } from "./qa.js?v=34";
-import { qaEvidenceMarkup, qaFlowMarkup, bindQaEvidence } from "./qa-fields.js?v=34";
+import {tr,records} from './criteria.js?v=35'
+import {diagnosticForm,bindForm} from './forms.js?v=35'
+import { t as msg, languagePicker, bindLanguagePicker, localeURL, demoName } from "./i18n.js?v=35";
+import { isQaTask, qaStatus } from "./qa.js?v=35";
+import { qaEvidenceMarkup, qaFlowMarkup, bindQaEvidence } from "./qa-fields.js?v=35";
 
 (async function setup() {
-  const s = await import("./store.js?v=34");
-  const { ROUND, TASKS, TRAINING, types, taskQueue, questionOptions, issueCategories, issueText, SCORE_RUBRIC, SUBSCORE_OPTIONS, ratingComplete, axisComplete, missingSubscores, subscoreSummary } = await import("./rubric.js?v=34");
-  const { attachPlayer, finished, mediaCard } = await import("./player.js?v=34");
-  const { adminUI } = await import("./admin.js?v=34");
+  const s = await import("./store.js?v=35");
+  const { ROUND, TASKS, TRAINING, types, taskQueue, questionOptions, issueCategories, issueText, SCORE_RUBRIC, SUBSCORE_OPTIONS, ratingComplete, axisComplete, missingSubscores, subscoreSummary } = await import("./rubric.js?v=35");
+  const { attachPlayer, finished, mediaCard } = await import("./player.js?v=35");
+  const { adminUI } = await import("./admin.js?v=35");
   const app = document.querySelector("#app");
   document.querySelector(".skiplink").textContent=msg("跳到内容");
   const modal = document.querySelector("#modal");
@@ -56,6 +58,14 @@ import { qaEvidenceMarkup, qaFlowMarkup, bindQaEvidence } from "./qa-fields.js?v
     node.textContent = message;
     node.hidden = false;
     toastTimer = setTimeout(() => {node.hidden=true;}, 3800);
+  }
+  function syncBlind(task,a,decision){
+    const clip=task.episodes[0].id
+    const row={kind:'blind_review',example_id:clip,reviewer:a.userId==='demo-member'?reviewer():s.personFor(a.userId)?.name||a.userId,
+      decision,reviewed_at:new Date().toISOString(),plays:a.watches[clip].plays,watched:a.watches[clip].ranges,
+      human_answers:a.answers,changes:a.edits||[],qa:records([task],[{...a,status:'submitted'}])}
+    const item=stageSubmission(structuredClone(row))
+    send(item).catch(e=>notify(e.message))
   }
   function stopDialogPlayback() {
     dialogPlayers.forEach(p=>p.controller.dispose());
@@ -101,9 +111,11 @@ import { qaEvidenceMarkup, qaFlowMarkup, bindQaEvidence } from "./qa-fields.js?v
       <h1>Please watch this demo about how to annotate.</h1>
       <div class="walkthrough"><video data-media-src="./RoboJudge2-Guide-EN.mp4?v=34" controls playsinline preload="metadata" poster="./examples/spoon-landed.jpg" aria-label="70-second annotation demo with English narration and captions"></video></div>
       <form class="intro-controls"><label>Reviewer name<input id="reviewer-name" maxlength="48" required value="${esc(reviewer())}" autocomplete="off"></label><button type="submit" class="btn primary" id="start-review">Start annotation →</button><a href="training.html">Review standards</a><a href="./RoboJudge2-Quick-Guide.pdf" target="_blank">PDF</a></form>
-      <details><summary>${tr('独立盲标和管理 · 100 条视频','More options')}</summary><div class="action-row">${button(tr('开始试标','Try the pilot'),'demo')}${button(tr('新建标注员','New rater'),'register')}${button(msg('登录'),'login','quiet')}${button(tr('本机管理与导出','Local export'),'admin','quiet')}</div></details>
+      <div class="offline-line"><span data-offline role="status">Preparing offline review…</span></div>
+      <details><summary>${tr('独立盲标和管理 · 100 条视频','More options')}</summary><div class="action-row">${button(tr('开始试标','Try the pilot'),'demo')}${button(tr('新建标注员','New rater'),'register')}${button(msg('登录'),'login','quiet')}${button(tr('本机管理与导出','Local export'),'admin','quiet')}<button type="button" class="btn" data-pilot-download>Save 100 pilot clips offline · 156 MB</button>${location.origin!==serviceURL?`<a href="${serviceURL}/annotate/" target="_blank" rel="noopener" class="btn">Team sign-in</a>`:''}<a href="${serviceURL}/" target="_blank" rel="noopener" class="btn">Team dashboard</a></div></details>
     </section>`
     loadMedia($(".walkthrough video"))
+    $("[data-pilot-download]").onclick=e=>savePilot(e.currentTarget)
     $(".intro-controls").onsubmit=e=>{
       e.preventDefault()
       const n=$("#reviewer-name").value.trim()
@@ -197,7 +209,7 @@ import { qaEvidenceMarkup, qaFlowMarkup, bindQaEvidence } from "./qa-fields.js?v
      host.querySelectorAll('[data-tab]').forEach(el=>el.onclick=()=>{previewStep=Number(el.dataset.tab);if(review){const u=new URL(location.href);u.searchParams.set('page',previewStep||1);history.replaceState(null,'',u)}render()})
     }
     const names=[tr('评分表','Ratings'),tr('物理 QA','Physics QA'),tr('指令 QA','Instruction QA')];
-    const next=[tr('确认物理评分','Confirm physics'),tr('确认指令评分，进入 VQA','Confirm and start VQA'),tr('继续到指令 QA','Instruction QA'),review?tr("核对并导出","Review & export"):preview?tr('完成预览','Finish preview'):msg('提交并继续')];
+    const next=[tr('确认物理评分','Confirm physics'),tr('确认指令评分，进入 VQA','Confirm and start VQA'),tr('继续到指令 QA','Instruction QA'),review?tr("核对并提交","Review & submit"):preview?tr('完成预览','Finish preview'):msg('提交并继续')];
     const qa=isQaTask(task);
     const person = s.personFor(user);
     const queue=taskQueue(task);
@@ -238,6 +250,7 @@ import { qaEvidenceMarkup, qaFlowMarkup, bindQaEvidence } from "./qa-fields.js?v
       ${qa?`<div class="panel pad">${qaFlowMarkup()}${task.type==="compare"?"":context(task)}</div>`:""}
       ${sortedQuestions.map(q=>question(q,assignment,task,detail)).join("")}
       ${first&&!preview?`<div class="panel locked"><strong>${tr("指令遵循","Instruction Following")}</strong><span class="secondary">${msg("确认物理评分后，查看指令和首帧。")}</span></div>`:""}
+      ${!preview&&step===3?'<small>Submitting sends your reviewer name, answers and viewing data to the project team.</small>':''}
       <div class="panel final-bar"><div><span id="requirements"></span><small id="saved">${msg("草稿保存在本浏览器")}</small></div><button type="button" id="submit" class="btn primary" disabled>${training?msg("提交练习"):next[step]}</button></div>
       <p class="error" role="alert" id="task-error" hidden></p></div></div>`;
     let updateQa=()=>{};
@@ -394,7 +407,7 @@ import { qaEvidenceMarkup, qaFlowMarkup, bindQaEvidence } from "./qa-fields.js?v
         if(!s.persist()){person.training="pending";delete person.trainingAt;assignment.status="draft";fault(msg("无法保存培训结果。"));return;}
         navigate("score");notify(msg("培训通过，可以开始领题。"));return;
       }
-      try{s.finish(assignment,"submitted");render();notify(msg("已提交。"));}
+      try{s.finish(assignment,"submitted");syncBlind(task,assignment,'submitted');render();}
       catch(error){fault(error.message);}
     };
     if(!preview)$("[data-action=report]").onclick=report;
@@ -431,7 +444,7 @@ import { qaEvidenceMarkup, qaFlowMarkup, bindQaEvidence } from "./qa-fields.js?v
     const rows=s.personal(user).slice().reverse();
     $("#main").innerHTML=heading(msg("我的记录"))+`<div class="panel table-wrap"><table><thead><tr><th>${msg("题号")}</th><th>${msg("题型")}</th><th>${msg("状态")}</th><th>${msg("操作")}</th></tr></thead><tbody>${rows.map(a=>{
       const t=TASKS.find(task=>task.id===a.taskId);
-      return `<tr><td>${esc(a.taskId)}</td><td>${types[taskQueue(t)]}</td><td>${a.status==="submitted"?badge(msg("已提交"),"ok"):a.status==="issue"?badge(msg("已报错"),"wait"):badge(msg("草稿"))}</td><td><button class="person-button" data-mine="${a.taskId}">${a.status==="draft"?msg("继续"):msg("查看")}</button></td></tr>`;
+      return `<tr><td>${esc(a.taskId)}</td><td>${types[taskQueue(t)]}</td><td>${a.status==="submitted"?badge(uploadStatus({kind:'blind_review',example_id:t.episodes[0].id,reviewer:a.userId==='demo-member'?reviewer():s.personFor(a.userId)?.name||a.userId})||'Saved locally',"ok"):a.status==="issue"?badge(msg("已报错"),"wait"):badge(msg("草稿"))}</td><td><button class="person-button" data-mine="${a.taskId}">${a.status==="draft"?msg("继续"):msg("查看")}</button></td></tr>`;
     }).join("")||msg("<tr><td class=\"empty\" colspan=\"4\">还没有领取任务。</td></tr>")}</tbody></table></div>`;
     const exportBtn=document.createElement("button")
     exportBtn.className="btn primary";exportBtn.textContent=tr("导出 JSONL","Export JSONL")
@@ -491,7 +504,9 @@ import { qaEvidenceMarkup, qaFlowMarkup, bindQaEvidence } from "./qa-fields.js?v
         editable.forEach(({target,key,label},i)=>{if(target[key]!==values[i]){edits.push({label,old:target[key],value:values[i]});target[key]=values[i]}})
         if(edits.length)(a.edits??=[]).push({at:new Date().toISOString(),edits})
         if(!s.persist()){Object.assign(a,before);notify(tr('无法保存修改','Could not save'));pane.close();return}
-        pane.close();notify(tr('文字已更新','Text updated'))
+        pane.close()
+        if(edits.length&&a.scoreRubric===SCORE_RUBRIC)syncBlind(t,a,'revised')
+        else notify('Saved locally')
        }
       }
     });
@@ -532,4 +547,6 @@ import { qaEvidenceMarkup, qaFlowMarkup, bindQaEvidence } from "./qa-fields.js?v
   }
   function navigate(next){view=next;sessionStorage.setItem(routeKey,next);render();}
   render();
+  watchUploads(notify);
+  prepare();
 })();

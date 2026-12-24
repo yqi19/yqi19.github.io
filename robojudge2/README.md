@@ -10,9 +10,16 @@ Enter a reviewer name or ID and click **Start annotation** on a desktop browser.
 1. Check the two independent 1–5 scores, six diagnostic items and visible evidence. Open **Review standard** beside either score. Both scores carry through to the QA pages and export.
 2. Complete **Physics QA**. Describe the visible physical event and severity. A failed task can still look physically plausible.
 3. Complete **Instruction QA**. Check the failed step, timing, spatial error and proposed correction. Drag below the player to mark evidence. Image directions use +X right and +Y down. Colored arrows illustrate proposals in a single image. They cannot be used as robot commands.
-4. Correct any unsupported answer. Click **Review & export**, then **Confirm and export JSONL**. The file contains the reviewer ID, edited agent baseline, human answers, differences, scores and six question records.
+4. Correct any unsupported answer. Click **Review & submit**, then **Submit review**. The file contains the reviewer ID, edited agent baseline, human answers, differences, scores and six question records.
 
-Drafts are saved in local browser storage by reviewer name and clip. The name is a local label, with no authentication or central submission service. Use the same browser and domain to resume a draft. Export before clearing local storage. The separate blind pilot under More options uses its own queue of 100 clips.
+## Submitting and working offline
+
+Use the [team entry](https://robojudge2-reviews-yqi19.valiantgrape256.chatgpt.site/annotate/) if you have project access. Use the public page to work locally or send a JSONL backup to your coordinator. The tutorial shows the earlier export labels. The two final buttons now read **Review & submit** and **Submit review**.
+
+- Wait for **6 examples ready offline** on the same computer and browser. **More options** also offers a separate download of 100 pilot videos and posters. Keep this tab open until that download completes.
+- Editing a draft stays local. Confirming queues a copy with a unique ID and downloads an example backup. Only a receipt confirms the upload. Reconnect and reopen the same origin to retry. A team access notice means the backend has not confirmed your record. Keep the file. Do not clear site data while uploads are pending.
+- The [administrator dashboard](https://robojudge2-reviews-yqi19.valiantgrape256.chatgpt.site/) accepts submitted JSONL backups and exports either queue. Access to the [private dataset](https://huggingface.co/datasets/yqi19/RoboJudge2-Submissions) is separate from permission to submit. Names are self-reported. Use assigned IDs and a separate browser profile per reviewer. Never include private information in an answer.
+- Reviewers can switch between clips while offline. Drafts and pending records are specific to a browser and origin. Cache eviction, clearing browser data or closing a private browsing session can remove them.
 
 ## Edit the site
 
@@ -31,13 +38,15 @@ Open [the local guide](http://127.0.0.1:8796/?guide=1). The site uses plain HTML
 | Pre-filled scores, answers, references and arrows | `model-data.js` |
 | Clip-specific questions and optional tags | `prompts.js`, `forms.js`, [agent prompt](AGENT_PROMPT.md) |
 | Reviewer identity, draft and download | `review.js` |
+| Offline pack, upload and retry | `offline.js`, `sw.js`, `cloud.js` |
+| Submission service, admin and migrations | [backend source](https://github.com/yqi19/yqi19.github.io/tree/main/robojudge2/backend) |
 | Scoring anchors and diagnostics | `sheet.js`, `rubric.js`, `i18n.js` |
 | Validation and question export | `criteria.js` |
 | Video playback and timing | `media-source.js`, `player.js`, `timeline.js` |
 | Guide and review standards | `training.js`, `RoboJudge2-Quick-Guide.pdf` |
 | Blind pilot | `clips.js`, `store.js`, `admin.js` |
 
-For a new example, copy the spoon records in both data modules. Use a unique ID and supply `examples/ID.mp4`, `examples/ID-first.jpg` and `examples/ID-ref.jpg`. Times are relative to the clip. Multiple views are synchronized and joined side by side. Optional arrows use image percentages [start X, start Y, target X, target Y] inside the selected camera view. Keep new baselines separate from old drafts by versioning the storage key. Update asset query strings consistently after changes.
+For a new example, copy the spoon records in both data modules. Use a unique ID and supply `examples/ID.mp4`, `examples/ID-first.jpg` and `examples/ID-ref.jpg`. Times are relative to the clip. Multiple views are synchronized and joined side by side. Optional arrows use image percentages [start X, start Y, target X, target Y] inside the selected camera view. Keep new baselines separate from old drafts by versioning the storage key. Update the server clip catalog, asset query strings and service worker cache version together after changes.
 
 Test the guide, playback and backward seeking, both score changes, all six answers, missing evidence, unfinished viewing, the Other failure field, JSONL and draft reload. Submit a pull request limited to `robojudge2/`. GitHub Pages deploys from main. The [Hugging Face Space](https://huggingface.co/spaces/yqi19/RoboJudge2-VQA) is a separate static mirror.
 

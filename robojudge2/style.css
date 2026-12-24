@@ -392,3 +392,10 @@ body:has(.review-hub) .final-bar{position:static}
 .intro-controls a{font-weight:600;font-size:.86rem;text-decoration:none;color:#2853b3}
 .intro details{margin:16px auto 0;max-width:min(100%,78vh);padding-top:9px;font-size:.76rem}
 @media(max-width:630px){.intro{padding:20px 14px}.intro-controls{gap:12px}.intro-controls label{flex-basis:100%}.intro-controls button,.intro-controls a{margin-top:0}}
+
+.cloud-warning{position:sticky;top:0;z-index:110;background:#fff5d4;color:#674014;border-bottom:1px solid #eed28a;display:flex;align-items:center;justify-content:center;gap:14px;padding:11px 20px;font-size:.94rem}
+[data-receipt]:not(:empty){display:inline-block;background:#e3f5ed;color:#08654c;padding:3px 9px;border-radius:6px;margin-right:9px}
+
+.offline-line{margin:0 auto;max-width:min(100%,78vh);font-size:.8rem;color:#476884}
+.offline-line span:before{content:'↓';font-weight:600;margin-right:6px}
+.cloud-warning{flex-wrap:wrap}.cloud-warning .btn{white-space:nowrap}
