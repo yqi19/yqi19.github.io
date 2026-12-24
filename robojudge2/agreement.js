@@ -1,7 +1,6 @@
-import {outcomes} from './spatial.js?v=29'
-import {tr,failures,recovery,impact,temporalLabels} from './criteria.js?v=29'
+import {tr,failures,recovery,impact,temporalLabels} from './criteria.js?v=30'
 import { t as msg } from "./i18n.js?v=8";
-import { questionOptions, SCORE_RUBRIC, SUBSCORE_OPTIONS } from "./rubric.js?v=29";
+import { questionOptions, SCORE_RUBRIC, SUBSCORE_OPTIONS } from "./rubric.js?v=30";
 
 export function agreement(tasks, accepted) {
   const metrics=new Map();
@@ -39,15 +38,8 @@ export function agreement(tasks, accepted) {
       if(previous.length){
         add(q.id+"-legacy",q.label+" · "+msg("旧版量表"),choices,previous.map(row=>row.answers[q.id]?.value));
       }
-      if(q.id==='instruction'){
-        const a=current.map(r=>r.answers.instruction)
-        for(const [id,label,opts,get] of [
-          ['spatial',tr('空间关系','Spatial outcome'),outcomes,f=>f.spatial],
-          ['fault',tr('首次失败','First failure'),failures,f=>f.failure?.type],
-          ['recovery',tr('恢复','Recovery'),recovery,f=>f.failure?.result],
-          ['impact',tr('失败影响','Impact'),impact,f=>f.failure?.impact],
-          ['timing',tr('首次偏差可见性','Onset visibility'),temporalLabels,f=>f.failure?.type==='none'?'na':f.failure?.timing||'unknown']
-        ])add('instruction.'+id,label,Object.keys(opts).map(value=>({value})),a.map(get))
+      for(const id of (q.id==='physics'?['integrity','persistence','interaction_realism']:['agent','target','end_state'])){
+        add(q.id+'.'+id,id,SUBSCORE_OPTIONS,current.map(row=>row.answers[q.id]?.subscores?.[id]))
       }
       for(const item of q.diagnostics){
         const values=current.map(row=>row.answers[q.id]?.subscores?.[item.id]);

@@ -1,9 +1,9 @@
-import {spatialText} from './spatial.js?v=29'
-import cards from './clips.js?v=29'
-import {coreReady,tr,opts,physics,instruction,missing,answerText,recoveryText,cameras} from './criteria.js?v=29'
+import {spatialText} from './spatial.js?v=30'
+import cards from './clips.js?v=30'
+import {coreReady,tr,opts,physics,instruction,missing,answerText,recoveryText,cameras} from './criteria.js?v=30'
 import { t as msg } from "./i18n.js?v=8";
 
-export const ROUND = Object.freeze({ id: "single100", version: "vqa-2.5", title: msg("Robojudge2 试跑"), target: 3 });
+export const ROUND = Object.freeze({ id: "single100", version: "vqa-3.0", title: msg("Robojudge2 试跑"), target: 3 });
 
 export const types = {
   score: tr("单视频评估","Single-video VQA")
@@ -13,7 +13,7 @@ export const taskQueue = task => ["stages","qa"].includes(task?.type)?"score":ta
 
 const options = (rows) => rows.map(([value, label, detail]) => ({ value, label, detail }));
 
-export const SCORE_RUBRIC = "rj2-vqa-2.5";
+export const SCORE_RUBRIC = "rj2-vqa-3.0";
 export const SUBSCORE_OPTIONS=opts;
 const physical = {
   id: "physics",
@@ -52,7 +52,7 @@ export function axisComplete(q,a){
  return ratingComplete(q,a) && missing(q,a)===0;
 }
 export function subscoreSummary(q,a){
- return [q.id==='physics'?tr('主体结构','Agent consistency')+' '+(opts.find(o=>o.value===a?.subscores?.integrity)?.label||'–')+' · '+tr('场景与物体','Scene and object')+' '+(opts.find(o=>o.value===a?.subscores?.persistence)?.label||'–'):'',a?.subscores?.interaction_realism!==undefined?tr('交互真实性','Interaction realism')+' '+opts.find(o=>o.value===a.subscores.interaction_realism)?.label:'',...(q?.diagnostics??[]).filter(i=>a?.subscores?.[i.id]!==undefined).map(i=>i.label+' '+answerText(i,a)),recoveryText(a?.failure,q.id),spatialText(a)].filter(Boolean).join(' · ')
+ return [a?.observation,a?.severity,a?.failureSummary,a?.viewText,q.id==='physics'?tr('主体结构','Agent consistency')+' '+(opts.find(o=>o.value===a?.subscores?.integrity)?.label||'–')+' · '+tr('场景与物体','Scene and object')+' '+(opts.find(o=>o.value===a?.subscores?.persistence)?.label||'–'):'',a?.subscores?.interaction_realism!==undefined?tr('交互真实性','Interaction realism')+' '+opts.find(o=>o.value===a.subscores.interaction_realism)?.label:'',...(q?.diagnostics??[]).filter(i=>a?.subscores?.[i.id]!==undefined).map(i=>i.label+' '+answerText(i,a)),recoveryText(a?.failure,q.id),spatialText(a)].filter(Boolean).join(' · ')
 }
 
 const stageOptions = options([

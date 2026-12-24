@@ -1,19 +1,19 @@
-import {addTimeline} from './timeline.js?v=29'
-import {reviewSetup,reviewHeader,bindReview,confirmReview} from './review.js?v=29'
-import {sheet} from './sheet.js?v=29'
-import {coreLabels} from './criteria.js?v=29'
-import {spatialForm,bindSpatial} from './spatial.js?v=29'
-import {tr,records} from './criteria.js?v=29'
-import {diagnosticForm,bindForm} from './forms.js?v=29'
+import {addTimeline} from './timeline.js?v=30'
+import {reviewSetup,reviewHeader,confirmReview} from './review.js?v=30'
+import {sheet} from './sheet.js?v=30'
+import {coreLabels} from './criteria.js?v=30'
+import {spatialForm} from './spatial.js?v=30'
+import {tr,records} from './criteria.js?v=30'
+import {diagnosticForm,bindForm} from './forms.js?v=30'
 import { t as msg, languagePicker, bindLanguagePicker, localeURL, demoName } from "./i18n.js?v=8";
-import { isQaTask, qaStatus } from "./qa.js?v=29";
-import { qaEvidenceMarkup, qaFlowMarkup, bindQaEvidence } from "./qa-fields.js?v=29";
+import { isQaTask, qaStatus } from "./qa.js?v=30";
+import { qaEvidenceMarkup, qaFlowMarkup, bindQaEvidence } from "./qa-fields.js?v=30";
 
 (async function setup() {
-  const s = await import("./store.js?v=29");
-  const { ROUND, TASKS, TRAINING, types, taskQueue, questionOptions, issueCategories, issueText, SCORE_RUBRIC, SUBSCORE_OPTIONS, ratingComplete, axisComplete, missingSubscores, subscoreSummary } = await import("./rubric.js?v=29");
-  const { attachPlayer, finished, mediaCard } = await import("./player.js?v=29");
-  const { adminUI } = await import("./admin.js?v=29");
+  const s = await import("./store.js?v=30");
+  const { ROUND, TASKS, TRAINING, types, taskQueue, questionOptions, issueCategories, issueText, SCORE_RUBRIC, SUBSCORE_OPTIONS, ratingComplete, axisComplete, missingSubscores, subscoreSummary } = await import("./rubric.js?v=30");
+  const { attachPlayer, finished, mediaCard } = await import("./player.js?v=30");
+  const { adminUI } = await import("./admin.js?v=30");
   const app = document.querySelector("#app");
   document.querySelector(".skiplink").textContent=msg("跳到内容");
   const modal = document.querySelector("#modal");
@@ -21,13 +21,13 @@ import { qaEvidenceMarkup, qaFlowMarkup, bindQaEvidence } from "./qa-fields.js?v
   const esc = value => String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   const badge = (label, kind="") => `<span class="badge ${kind}">${esc(label)}</span>`;
   const button = (label, action, kind="") => `<button type="button" class="btn ${kind}" data-action="${action}">${esc(label)}</button>`;
-  const guideLinks = () => `<div class="action-row"><a class="btn" href="./RoboJudge2-Guide-ZH.mp4" target="_blank" rel="noopener">▶ ${tr("操作视频","Video guide")}</a>${!review?`<a class="btn" href="./?review=spoon" target="_blank">${tr("查看示例","Examples")}</a>`:""}<a class="btn" href="examples.html" target="_blank">${tr("空间示例","Examples")}</a><a class="btn" href="${localeURL("./training.html")}" target="_blank" rel="noopener">${msg("培训材料")}</a></div>`;
+  const guideLinks = () => review?`<div class="action-row guide-only"><a href="training.html" target="_blank">标注说明与视频 ↗</a></div>`:`<div class="action-row"><a class="btn" href="./RoboJudge2-Guide-ZH.mp4?v=30" target="_blank" rel="noopener">▶ ${tr("操作视频","Video guide")}</a>${!review?`<a class="btn" href="./?review=spoon" target="_blank">${tr("查看示例","Examples")}</a>`:""}<a class="btn" href="examples.html" target="_blank">${tr("空间示例","Examples")}</a><a class="btn" href="${localeURL("./training.html")}" target="_blank" rel="noopener">${msg("培训材料")}</a></div>`;
   const heading = (title, copy="", extra="") => `<div class="page-heading"><div><h1>${esc(title)}</h1>${copy?`<p class="secondary">${esc(copy)}</p>`:""}</div>${extra}</div>`;
   const videoLabel = (index, task) => task.type==="compare" ? msg("视频 ")+String.fromCharCode(65+index) : msg("视频");
   const mobile = navigator.userAgentData?.mobile || /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints>1);
   const review=reviewSetup(TASKS[0])
   const preview=!!review||new URL(location.href).searchParams.get('preview')==='1'
-  let previewStep=0
+  let previewStep=review&&['2','3'].includes(new URL(location).searchParams.get('page'))?+new URL(location).searchParams.get('page'):0
   const previewTask=review?.task||{...TASKS[0],id:'DEMO',prompt:'Place the spoon on the blue towel.',
    expected:tr('片段结束时，勺子落在蓝毛巾上并由毛巾支撑。','The spoon rests on the blue towel at the end of the clip.'),
    card:{id:'example',view_order:['main'],seconds:3.8,fps:5,expected_zh:'勺子在蓝毛巾上。'},
@@ -96,14 +96,20 @@ import { qaEvidenceMarkup, qaFlowMarkup, bindQaEvidence } from "./qa-fields.js?v
     navigate(id===s.admin.id ? "people" : "score");
   }
   function entry(){
-    $("#main").innerHTML = `<section class="welcome">
-    <div class="welcome-copy"><span class="eyebrow">ROBOJUDGE 2 &nbsp; / &nbsp; SINGLE-VIDEO VQA</span>
-    <h1>${tr("看一段操作，指出哪里出了问题","Watch one task. Pinpoint what went wrong.")}</h1>
-    <p>${tr("分别评估物理合理性和指令遵循。两项都标出异常时间和恢复过程，指令遵循还要标出物体相对目标的位置。","Score physics and instruction following separately. Mark timing and recovery for both, and spatial deviations for instruction following.")}</p>
-    <div class="action-row"><a href="?review=spoon" class="btn primary">${tr("查看示例 · 3 条模型预标","Check 3 model examples")}</a><a href="${localeURL('./')}&preview=1" class="btn">${tr("预览标注表","Preview annotation")}</a>${button(tr("开始试标","Try the pilot"),"demo")}${button(tr("新建标注员","New rater"),"register")}${button(msg("登录"),"login","quiet")}</div>
-    <div class="stats">${[[100,tr("独立视频","videos")],[36,tr("多视角","multi-view")],[3,tr("指令问题","instruction questions")]].map(([n,text])=>`<div><b>${n}</b><small>${text}</small></div>`).join("")}</div></div>
-    <div class="sample-card panel"><a href="examples.html#slip" class="sample-scene"><img src="./examples/slip.jpg" alt="Spoon and towel"><b style="left:46.2%;top:32.2%">A</b><b style="left:56.5%;top:43.9%">B</b></a><div class="pad stack"><small>${tr("真实片段　/　11.0 秒","Sample clip · 11.0 s")}</small><h2>${tr("勺子最后落在毛巾上了吗？","Did the spoon land on the towel?")}</h2><p>${tr("没有。勺柄 A 在蓝毛巾 B 的左侧。勺子落回桌面，未由毛巾支撑。","No. Handle A is left of towel B. The spoon lands on the table.")}</p></div></div>
-    </section><div class="entry-bottom">${guideLinks()}${button(tr("本机管理与导出","Local review & export"),"admin","quiet")}<small>${tr("仅限电脑。进度保存在本浏览器，请及时导出。","Desktop only. Data stays in this browser. Export your work.")}</small></div>`;
+    $("#main").innerHTML=`<section class="intro">
+      <div class="intro-kicker">ROBOJUDGE 2　/　ANNOTATION GUIDE</div>
+      <h1>${tr('标注说明','Annotation guide')}</h1>
+      <p>${tr('GPT-6.2 Sol 已预标 8 条视频。看视频核对预标，只修改有误或漏掉的内容。','Review eight examples prefilled by GPT-6.2 Sol. Correct only mistakes or omissions.')}</p>
+      <div class="intro-content"><div class="intro-steps">
+      ${[
+       [tr('独立打两项分','Score independently'),tr('物理和指令各 1–5 分，分数越高越好。自然滑落可能物理合理，但任务没做成。','Rate physics and instruction following from 1 to 5. A natural drop can be physically plausible and fail the task.')],
+       [tr('核对物理描述','Check physics'),tr('用文字说明异常及严重程度。没看到违规，直接写「未见异常」。','Describe the violation and severity in words. If none, write “No visible violation”.')],
+       [tr('核对指令描述','Check instruction following'),tr('一句写物体相对目标的位置与接触，一句写做到了哪一步、哪里失败或恢复。看不清的地方不要猜。','Describe spatial relations in one sentence and execution in another. Avoid guessing.')]].map(([title,body],i)=>`<section><b>0${i+1}</b><div><h2>${title}</h2><p>${body}</p></div></section>`).join('')}
+      </div><aside><img src="./examples/spoon-first.jpg" alt="勺子与蓝毛巾"><div><strong>${tr('空间描述示例','Example spatial sentence')}</strong><p>${tr('勺子落在蓝毛巾左侧的桌面上，勺柄没有接触毛巾。','The spoon lies on the table left of the blue towel. Its handle is not touching the towel.')}</p></div></aside></div>
+      <div class="intro-controls"><a href="?review=spoon" class="btn primary">${tr('查看示例 · 8 条预标','Review model examples')} →</a><a class="btn" href="training.html">${tr('操作视频','Video guide')}</a></div>
+      <p class="small-note">${tr('视角和片段选填。可在视频下方拖选证据。核对后下载 JSONL，修订仅保存在当前浏览器。','View and evidence interval are optional. Download JSONL after review. Edits stay in this browser.')}</p>
+      <details><summary>${tr('独立盲标和管理 · 100 条视频','Independent ratings and admin · 100 videos')}</summary><div class="action-row">${button(tr('开始试标','Try the pilot'),'demo')}${button(tr('新建标注员','New rater'),'register')}${button(msg('登录'),'login','quiet')}${button(tr('本机管理与导出','Local export'),'admin','quiet')}</div></details>
+    </section>`
     $("[data-action=register]").onclick = () => actorForm(true);
     $("[data-action=login]").onclick = () => actorForm(false);
     $("[data-action=demo]").onclick = () => selectActor("demo-member");
@@ -143,7 +149,7 @@ import { qaEvidenceMarkup, qaFlowMarkup, bindQaEvidence } from "./qa-fields.js?v
     const episodes=assignment.order.map((id,index)=>({episode:task.episodes.find(ep=>ep.id===id),index}));
     if(detail){
       return `<section class="panel question"><h2 id="q-${q.id}">${esc(q.label)}</h2>
-      <p class="criterion">${q.id==='physics'?tr('只看画面。标出物理异常及其恢复时间，不根据任务成败扣分。','Locate physical violations and recovery independently of task success.'):tr('依据指令和画面回答。先判断空间关系，再定位失败和恢复。','Check spatial relations, then locate the failure and any recovery.')}</p>
+      <p class="criterion">${q.id==='physics'?tr('只看画面。自然滑落也可以符合物理。','Assess physical plausibility independently of task success.'):tr('只写看得见的事实。证据不足时，指出看不清的部分。','Describe visible facts. If uncertain, say what is unclear.')}</p>
       <fieldset data-question="${q.id}" aria-labelledby="q-${q.id}" disabled>
       ${q.id==='instruction'?spatialForm(answer):''}
       ${diagnosticForm(q,answer,task.card)}
@@ -175,7 +181,7 @@ import { qaEvidenceMarkup, qaFlowMarkup, bindQaEvidence } from "./qa-fields.js?v
     const step=preview?previewStep:(!scored||first||!assignment.instructionLocked||!ratingComplete(instruction,assignment.answers.instruction))?0:
       !assignment.physicsQaDone||!axisComplete(physics,assignment.answers.physics)?2:3;
     const detail=scored && step>=2;
-    const previewTabs=preview?`<div class="preview-tabs"><a href="./">RoboJudge 2</a><span>${review?tr('人工校对','Review'):tr('预览','Preview')}</span><a class="btn tiny" href="?review=spoon">${tr('查看示例','3 model examples')}</a>${[[0,tr('1 · 评分表','1 · Ratings')],[2,tr('2 · 物理 QA','2 · Physics QA')],[3,tr('3 · 指令 QA','3 · Instruction QA')]].map(([n,t])=>`<button type="button" class="btn tiny ${n===step?'primary':''}" data-tab="${n}">${t}</button>`).join('')}</div>`:''
+    const previewTabs=preview?`<div class="preview-tabs"><a href="./?guide=1">标注说明</a><span>${review?tr('人工校对','Review'):tr('预览','Preview')}</span>${[[0,tr('1 · 评分表','1 · Ratings')],[2,tr('2 · 物理 QA','2 · Physics QA')],[3,tr('3 · 指令 QA','3 · Instruction QA')]].map(([n,t])=>`<button type="button" class="btn tiny ${n===step?'primary':''}" data-tab="${n}">${t}</button>`).join('')}</div>`:''
     function tabs(){
      if(!preview){
       if(detail){
@@ -187,16 +193,7 @@ import { qaEvidenceMarkup, qaFlowMarkup, bindQaEvidence } from "./qa-fields.js?v
       return
      }
      host.insertAdjacentHTML('afterbegin',(review?reviewHeader(review,esc):'')+previewTabs)
-     if(review){
-       if(step===0)host.querySelector('.review-hub .inline').hidden=true
-       if(step===2){
-        host.querySelector('[data-see-model]').hidden=true
-        host.querySelectorAll('[data-clip]').forEach(b=>{if(!b.textContent.includes('物理'))b.hidden=true})
-        if(!host.querySelector('[data-clip]:not([hidden])'))host.querySelector('.review-hub .inline').hidden=true
-       }
-      }
-     if(review)bindReview(host,review,players,notify)
-     host.querySelectorAll('[data-tab]').forEach(el=>el.onclick=()=>{previewStep=Number(el.dataset.tab);render()})
+     host.querySelectorAll('[data-tab]').forEach(el=>el.onclick=()=>{previewStep=Number(el.dataset.tab);if(review){const u=new URL(location.href);u.searchParams.set('page',previewStep||1);history.replaceState(null,'',u)}render()})
     }
     const names=[tr('评分表','Ratings'),tr('物理 QA','Physics QA'),tr('指令 QA','Instruction QA')];
     const next=[tr('确认物理评分','Confirm physics'),tr('确认指令评分，进入 VQA','Confirm and start VQA'),tr('继续到指令 QA','Instruction QA'),review?tr("核对并导出","Review & export"):preview?tr('完成预览','Finish preview'):msg('提交并继续')];
@@ -284,10 +281,7 @@ import { qaEvidenceMarkup, qaFlowMarkup, bindQaEvidence } from "./qa-fields.js?v
       ].filter(Boolean).join(" · ")||msg("可以提交"));
       $("#submit").disabled=scored&&step===2&&missing();
       if(ready&&$("#task-error").dataset.watch==="yes"){$("#task-error").hidden=true;delete $("#task-error").dataset.watch}
-      if(step===2&&ready&&assignment.answers.physics?.failure?.type&&missing()){
-       const a=assignment.answers.physics
-       if((+a.value===5)!==(a.failure.type==='none')&&a.failure.type!=='unknown')$("#requirements").textContent=tr('请核对评分与异常类型。5 分表示无可见异常。','Check rating. 5 means no visible anomaly.')
-      }
+      if(detail&&missing())$("#requirements").textContent=tr('请写明具体情况，不能只填「其他失败」。','Describe the event instead of writing “Other”.')
     }
     function save(){
       gate();
@@ -303,9 +297,9 @@ import { qaEvidenceMarkup, qaFlowMarkup, bindQaEvidence } from "./qa-fields.js?v
     if(detail){
       const q=sortedQuestions[0]
       bindForm(host,q,answer(q.id),task.card,players[0].controller,save,notify)
-      if(q.id==='instruction')bindSpatial(host,answer(q.id),task.card,players[0].controller,save,notify)
+
     }
-    if(detail)addTimeline(host,players[0].controller,task.card,step===2?'physics':'instruction')
+    if(detail)addTimeline(host,players[0].controller,task.card,answer(sortedQuestions[0].id),save)
     tabs();
     if(qa)updateQa=bindQaEvidence({host,task,assignment,players,save,notify});
     gate();
@@ -365,7 +359,7 @@ import { qaEvidenceMarkup, qaFlowMarkup, bindQaEvidence } from "./qa-fields.js?v
       if(preview){
         if(step===2){previewStep=3;render();return}
         if(review){
-         if(!task.questions.every(q=>axisComplete(q,assignment.answers[q.id]))||(+assignment.answers.physics.value===5&&(assignment.answers.physics.failure?.type!=="none"||Object.values(assignment.answers.physics.subscores).some(x=>x===0||x===1)))){notify(tr('请检查评分表与物理 QA。5 分表示没有可见异常。','Check ratings and physics QA. A 5 means no visible violation.'));return}
+         if(!task.questions.every(q=>axisComplete(q,assignment.answers[q.id]))){notify(tr('请补全评分、物理 QA 和指令 QA。','Complete ratings and both QA pages.'));return}
          confirmReview(review,showDialog,modal,notify,esc,records,SCORE_RUBRIC)
          return
         }
@@ -423,7 +417,7 @@ import { qaEvidenceMarkup, qaFlowMarkup, bindQaEvidence } from "./qa-fields.js?v
     $("#main").innerHTML=heading(msg("培训"),"",badge(passed?msg("已通过"):msg("未做练习"),passed?"ok":""))+`<div class="panel pad stack training-start">
     <p>${tr("① 给物理合理性打 1–5 分，勾选三项诊断并写证据。自然滑落可以符合物理。","1. Annotate as you watch. A natural slip may be physically valid.")}</p>
     <p>${tr("② 看指令与预期，再给指令遵循打 1–5 分。必要动作没做算未满足，未进入的后续阶段选不适用，遮挡选看不清。","2. Compare against the instruction. Missing a required action is a miss. Unreached later stages are N/A. Use Unclear for occlusion.")}</p>
-    <p>${tr("③ 第二页最多 2 道物理 QA，第三页 3 道指令 QA。恢复片段选填。物理恢复指运动或接触重回合理状态。任务恢复指重新完成丢失的步骤。仅在指令 VQA 标空间偏差。","3. Mark timing and recovery for both axes. Physical recovery restores plausible interaction. Task recovery restores lost progress. Mark spatial deviations only for instruction following.")}</p>
+    <p>${tr("③ 物理页核对异常和严重程度。指令页核对空间关系和失败经过。视角和片段均可选填。","3. Check the physical observation and severity. Review spatial relations and task failure on the instruction page.")}</p>
     <div class="action-row">${passed?button(tr("继续标注","Resume"),"begin","primary"):button(tr("开始练习 · 6 秒","Practice · 6 s"),"practice","primary")}</div>
     ${guideLinks()}</div>`;
     const btn=$("[data-action=begin]")
@@ -441,7 +435,7 @@ import { qaEvidenceMarkup, qaFlowMarkup, bindQaEvidence } from "./qa-fields.js?v
     exportBtn.className="btn primary";exportBtn.textContent=tr("导出 JSONL","Export JSONL")
     const filter=document.createElement('select')
     filter.style.width="auto";filter.setAttribute('aria-label','VQA category')
-    for(const [k,v] of Object.entries({'':tr('全部问答','All questions'),ratings:tr('仅总分和理由','Scores and reasons'),physics_plausibility:'Physics Plausibility',instruction_following:'Instruction Following · '+tr('全部指令问题','All instruction questions'),spatial_deviation:'Spatial Deviation',temporal_localization:'Temporal Localization',failure_understanding:'Failure Understanding'})){
+    for(const [k,v] of Object.entries({'':tr('全部问答','All questions'),ratings:tr('仅总分和理由','Scores and reasons'),physics_plausibility:'Physics Plausibility',instruction_following:'Instruction Following · '+tr('全部指令问题','All instruction questions'),spatial_deviation:'Spatial Deviation',failure_understanding:'Failure Understanding'})){
       filter.add(new Option(v,k))
     }
     exportBtn.onclick=()=>{
@@ -473,18 +467,19 @@ import { qaEvidenceMarkup, qaFlowMarkup, bindQaEvidence } from "./qa-fields.js?v
       if(a.status==='submitted'){
        const editable=[]
        function add(target,key,label){
-        if(typeof target?.[key]==='string')editable.push({target,key,label})
+        if(typeof target?.[key]==='string'&&target[key].trim())editable.push({target,key,label})
        }
        for(const q of t.questions){
         const x=a.answers[q.id],f=x?.failure
         add(x,'reason',q.label)
         add(f,'text',q.label+' · '+tr('异常证据','Evidence'))
         add(f?.after,'text',q.label+' · '+tr('恢复证据','Recovery'))
+        for(const [key,label] of Object.entries({spatialSentence:'空间描述',failureSummary:'失败经过',observation:'物理现象',severity:'严重程度',viewText:'证据视角'}))add(x,key,label)
         add(x,'spatialReason',tr('空间判断','Spatial judgment'))
         x?.segments?.forEach((d,i)=>add(d,'note',tr('空间片段 ','Spatial segment ')+(i+1)))
        }
        const form=document.createElement('form');form.className='stack'
-       form.innerHTML=editable.map(({target,key,label})=>`<label>${esc(label)}<textarea required maxlength="500">${esc(target[key])}</textarea></label>`).join('')+`<button class="btn primary">${tr('保存文字修订','Save text corrections')}</button>`
+       form.innerHTML=editable.map(({target,key,label})=>`<label>${esc(label)}<textarea required maxlength="800">${esc(target[key])}</textarea></label>`).join('')+`<button class="btn primary">${tr('保存文字修订','Save text corrections')}</button>`
        pane.querySelector('.dialog-body').append(form)
        form.onsubmit=e=>{
         e.preventDefault()
@@ -510,7 +505,7 @@ import { qaEvidenceMarkup, qaFlowMarkup, bindQaEvidence } from "./qa-fields.js?v
       if(mobile){$("#main").innerHTML=heading(msg("请在电脑上标注"),msg("使用桌面浏览器打开同一链接。"));return}
       work(previewTask,sample);return
     }
-    if(!person){entry();return;}
+    if(!person||new URL(location.href).searchParams.has("guide")){entry();return;}
     $("[data-action=sign-out]").onclick=()=>{
       s.signOut();sessionStorage.removeItem(routeKey);
       Object.keys(types).forEach(queue=>sessionStorage.removeItem(taskKey(queue)));

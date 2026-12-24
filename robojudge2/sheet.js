@@ -1,6 +1,6 @@
-import {tr,coreIds,opts} from './criteria.js?v=29'
-import {ratingComplete,axisComplete} from './rubric.js?v=29'
-import {mediaCard,attachPlayer,finished} from './player.js?v=29'
+import {tr,coreIds,opts} from './criteria.js?v=30'
+import {ratingComplete,axisComplete} from './rubric.js?v=30'
+import {mediaCard,attachPlayer,finished} from './player.js?v=30'
 const labels={
  integrity:[tr('主体结构','Agent consistency'),tr('手指、连杆和夹爪完整，无扭曲或断裂。','Fingers, links and gripper keep their shape.')],
  persistence:[tr('场景与物体','Scene & object consistency'),tr('场景连贯，物体没有突然消失或复制。','No unexplained disappearance or duplication.')],

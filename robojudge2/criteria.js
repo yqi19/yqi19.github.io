@@ -1,7 +1,7 @@
 import {language} from './i18n.js?v=8'
-import {tr} from './lang.js?v=29'
+import {tr} from './lang.js?v=30'
 export {tr}
-import {spatialReady,spatialText} from './spatial.js?v=29'
+import {spatialReady,spatialText} from './spatial.js?v=30'
 const collect=rows=>rows.map(([id,zh,en,hint,hintEn])=>({id,label:tr(zh,en),criterion:tr(hint,hintEn)}))
 export const legacyPhysics=collect([
  ['integrity','操作主体的结构稳定吗？','Does the actor keep its structure?','手指、连杆或夹爪是否变形、增减或断开。','Check for warped, missing or extra fingers, joints or links.'],
@@ -62,21 +62,11 @@ export const later=f=>Number(f.after?.start)>Number(f.start)&&(!(f.timing==='vis
 export function evidenceOK(d,duration){
  return !!d?.object?.trim()&&!!d?.text?.trim()&&!!d.view&&d.start!==''&&d.end!==''&&Number(d.start)>=0&&Number(d.end)>Number(d.start)&&Number(d.end)<=duration+.002
 }
+export const vague=s=>!s?.trim()||/^(其他|其它|其他失败|其它失败|other|other failure)[。.!！\s]*$/i.test(s.trim())
 export function missing(q,a){
  if(!q?.diagnostics)return 0
- let n=q.diagnostics.filter(i=>{
-  const v=a?.subscores?.[i.id]
-  return !opts.some(o=>o.value===v)||(issue(v)&&!evidenceOK(a.details?.[i.id],q.seconds))
- }).length
- if(q.id==='instruction'&&!spatialReady(a,q))n++
- {
-  const f=a?.failure
-  if(failed(f?.type)&&(!f.timing || f.timing==='visible'&&(!Number.isFinite(f.onset)||f.onset<f.start||f.onset>f.end)))n++
-  const scheme=schemes(q.id)
-  if(q.id==='physics'&&a?.value&&f?.type!=='unknown'&&((Number(a.value)<5&&f?.type==='none')||(Number(a.value)===5&&failed(f?.type))))n++
-  if(!scheme.types[f?.type]||failed(f.type)&&(!scheme.effects[f.impact]||!evidenceOK(f,q.seconds)||retry(f.result)&&(!evidenceOK(f.after,q.seconds)||!later(f))))n++
- }
- return n
+ return q.id==='physics'?Number(vague(a?.observation))+Number(vague(a?.severity)):
+  Number(!spatialReady(a)||vague(spatialText(a)))+Number(vague(a?.failureSummary))
 }
 export function describe(d){
  return d?.text ? (d.start+'–'+d.end+' s · '+cameras[d.view]+' · '+d.object+' — '+d.text) : ''
@@ -97,6 +87,16 @@ export function records(tasks,rows){
   return t.questions.flatMap(q=>{
    const ans=a.answers[q.id]
    const common={all_diagnostics:{...coreLabels(a.answers.physics),...coreLabels(a.answers.instruction)},physics_reason:a.answers.physics.reason,instruction_reason:a.answers.instruction.reason,diagnostics:coreLabels(ans),physics_plausibility_score:Number(a.answers.physics.value)||null,instruction_following_score:Number(a.answers.instruction.value)||null,video_id:t.episodes[0].id,task_id:t.id,annotator_id:a.userId,rubric:a.scoreRubric,axis:q.id,score:ans.value==='unknown'?null:Number(ans.value),summary:ans.reason,language,instruction:q.id==='physics'?null:t.prompt,expected_zh:q.id==='physics'?null:t.card.expected_zh,views:t.card.view_order,plays:a.watches[t.episodes[0].id]?.plays}
+   if(a.scoreRubric==='rj2-vqa-3.0'){
+    const items=q.id==='physics'?[
+      ['physics_plausibility','physics_observation',tr('画面中发生了什么物理异常？','What physical violation is visible?'),ans.observation],
+      ['physics_plausibility','physics_severity',tr('物理异常有多严重？','How severe is it?'),ans.severity]
+    ]:[
+      ['spatial_deviation','spatial_understanding',tr('物体和目标的空间关系如何？','Where is the object relative to the target?'),spatialText(ans)],
+      ['failure_understanding','failure_understanding',tr('操作中发生了什么，哪一步没做成？','What happened and which step failed?'),ans.failureSummary]
+    ]
+    return items.map(([category,question_id,question,answer])=>({...common,category,question_id,question,answer,view:ans.viewText||null,interval:ans.interval||null}))
+   }
    const isOld=a.scoreRubric!=='rj2-vqa-2.5'
    const items=(isOld?(q.id==='physics'?legacyPhysics:legacyInstruction):[]).map(i=>({...common,category:q.id==='physics'?'physics_plausibility':'instruction_following',question_id:i.id,question:i.label,choice:ans.subscores[i.id],answer:answerText(i,ans),evidence:issue(ans.subscores[i.id])?ans.details[i.id]:null}))
    if(q.id==='instruction'){

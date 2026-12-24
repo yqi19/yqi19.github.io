@@ -1,4 +1,4 @@
-import {tr} from './criteria.js?v=29'
+import {tr} from './criteria.js?v=30'
 export const VIDEO_BASE='https://yqi19-robojudge2-vqa.static.hf.space/videos/'
 import { t as msg } from "./i18n.js?v=4";
 
