@@ -306,3 +306,4 @@ body:has(.preview-tabs) .shell{padding-top:6px}
 .media-column:has(.edit-strip:not([hidden])) .stepbar,.media-column:has(.edit-strip:not([hidden])) #watch-note{display:none}
 .media-column:has(.edit-strip:not([hidden])){top:74px}
 @media(max-height:820px){.media-column:has(.edit-strip:not([hidden])) video{max-height:31vh}}
+.add-after{margin:10px 0}.sheet .action-row{gap:6px}.sheet .action-row .btn{font-size:.825rem;padding:7px 10px}

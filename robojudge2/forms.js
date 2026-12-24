@@ -1,10 +1,10 @@
-import {tr,schemes,noEvent,later,temporalLabels,opts,issue,cameras,failed,retry,describe,evidenceOK} from './criteria.js?v=28'
+import {tr,schemes,noEvent,later,temporalLabels,opts,issue,cameras,failed,retry,describe,evidenceOK} from './criteria.js?v=29'
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
 const options=(dict,value)=>Object.entries(dict).map(([k,v])=>`<option value="${k}" ${k===value?'selected':''}>${esc(v)}</option>`).join('')
 function evidence(key,d,card,after=false,pa=false){
  const cams=card.view_order
  return `<div class="evidence-form" data-form="${key}">
- <div class="inline"><b>${after&&pa?tr('后续物理状态','Later physical state'):after?tr('补救动作与结果','Retry and result'):tr('定位证据','Locate evidence')}</b>
+ <div class="inline"><b>${after&&pa?tr('物理恢复片段（选填）','Later physical state'):after?tr('恢复片段（选填）','Retry and result'):tr('定位证据','Locate evidence')}</b>
  <button type="button" class="btn tiny" data-mark>${tr('取当前片段','Use current clip')}</button>
  <button type="button" class="btn tiny" data-all>${tr('整段','Full clip')}</button>
  <button type="button" class="btn tiny" data-replay>${tr('回放','Replay')}</button></div>
@@ -28,17 +28,17 @@ export function diagnosticForm(q,a,card){
   <div data-extra>${issue(val)?evidence(i.id,a.details?.[i.id],card):''}</div></section>`
  }).join('')}
  <section class="vqa-item recovery">
- <h3><small>Q${pa?1:2} · Failure Understanding</small><br>${pa?tr('发生了什么物理异常？后来是否恢复？','What physical anomaly appears first? Did it resolve?'):tr('任务在哪一步失败？重试后恢复了吗？','Where did execution fail first? Was the step restored?')}</h3>
- <p class="secondary">${pa?tr('只看形态、运动和接触。自然滑落可以符合物理。物体穿透后重新分离可记物理恢复，原先的穿透仍计入评分。','Judge shape, motion and contact. A natural slip is valid. Later separation may resolve penetration but does not erase it.'):tr('只看任务进展。重试后必须重新达到丢失的状态，才算恢复。','Check progress. A retry counts as recovery only if the lost state is restored.')}</p>
+ <h3><small>Q${pa?1:2} · Failure Understanding</small><br>${pa?tr('画面中出现了什么物理异常？','What physical anomaly appears first?'):tr('任务在哪一步失败？','Where did execution fail first?')}</h3>
+ <p class="secondary">${pa?tr('只看形态、运动和接触。自然滑落可以符合物理。物体穿透后重新分离可记物理恢复，原先的穿透仍计入评分。','Judge shape, motion and contact. A natural slip is valid. Later separation may resolve penetration but does not erase it.'):tr('写出没完成的步骤和画面证据。若后来恢复，可另加片段。','Check progress. A retry counts as recovery only if the lost state is restored.')}</p>
  <select aria-label="Failure" data-failure><option value="">${pa?tr('选择物理异常','Select physical violation'):tr('选择执行失败类型','Select execution failure')}</option>${options(types,a.failure?.type)}</select>
  <div data-incident>${incident(a.failure,card,q.id)}</div></section></div>`
 }
 function incident(f,card,id){
  const pa=id==='physics'
- const {effects,results}=schemes(id)
+ const {effects}=schemes(id)
  const title=`<h3 class="time-title"><small>Q${pa?2:3} · Temporal Localization</small><br>${pa?tr('何时首次出现物理异常？','When is the first physical violation visible?'):tr('最早何时能看出执行偏离目标？','When is the first deviation visible?')}</h3>`
  if(!failed(f?.type))return f?.type?`<p class="qa-note">${f.type==='none'?noEvent(id):temporalLabels.unknown}</p>`:''
- return `<label>${pa?tr('物理异常有多严重？','How severe was the violation?'):tr('对当前步骤有多大影响？','How was the step affected?')}<select data-impact><option value="">${tr('请选择','Choose')}</option>${options(effects,f.impact)}</select></label>`+evidence('failure',f,card)+`<select aria-label="Recovery" data-result><option value="">${tr('后来发生了什么？','What happened next?')}</option>${options(results,f.result)}</select><div data-after>${retry(f.result)?evidence('after',f.after,card,true,pa):''}</div>
+ return `<label>${pa?tr('物理异常有多严重？','How severe was the violation?'):tr('对当前步骤有多大影响？','How was the step affected?')}<select data-impact><option value="">${tr('请选择','Choose')}</option>${options(effects,f.impact)}</select></label>`+evidence('failure',f,card)+`<button type="button" class="btn tiny add-after" data-optional-after>${retry(f.result)?tr('移除恢复片段','Remove recovery interval'):tr('＋ 添加恢复片段（选填）','＋ Add recovery interval (optional)')}</button><div data-after>${retry(f.result)?evidence('after',f.after,card,true,pa):''}</div>
  ${title}
  <p class="secondary">${tr('选首次看清问题的时刻，落在上面的异常片段内。','Mark the first visible sign within the failure interval.')}</p>
  <select data-timing><option value="">${tr('选择可见性','Choose visibility')}</option>${options({visible:temporalLabels.visible,unknown:temporalLabels.unknown},f.timing)}</select>
@@ -116,11 +116,13 @@ export function bindForm(root,q,a,card,player,save,notify){
    find('now').onclick=()=>{player.pause();f.onset=Math.min(card.seconds,+root.querySelector('video').currentTime.toFixed(4));find('onset').value=f.onset;check();save()}
    find('incident').oninput=check;find('incident').onclick=check;check()
   }
-  const res=root.querySelector('[data-result]')
-  if(res)res.onchange=()=>{
-   a.failure.result=res.value
-   if(!retry(res.value))delete a.failure.after
-   root.querySelector('[data-after]').innerHTML=retry(res.value)?evidence('after',a.failure.after,card,true,q.id==='physics'):''
+  const button=root.querySelector('[data-optional-after]')
+  if(button)button.onclick=()=>{
+   const add=!retry(a.failure.result)
+   if(!add){delete a.failure.after;delete a.failure.result}
+   else{a.failure.result='recovered';a.failure.after={}}
+   button.textContent=add?tr('移除恢复片段','Remove recovery interval'):tr('＋ 添加恢复片段（选填）','＋ Add recovery interval (optional)')
+   root.querySelector('[data-after]').innerHTML=add?evidence('after',a.failure.after,card,true,q.id==='physics'):''
    bindEvidence();save()
   }
  }

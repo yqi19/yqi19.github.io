@@ -1,7 +1,7 @@
-import { ROUND, TASKS, taskQueue, SCORE_RUBRIC, axisComplete, ratingComplete } from "./rubric.js?v=28";
+import { ROUND, TASKS, taskQueue, SCORE_RUBRIC, axisComplete, ratingComplete } from "./rubric.js?v=29";
 import { t } from "./i18n.js?v=8";
-import { isQaTask, qaStatus } from "./qa.js?v=28";
-import { finished } from "./player.js?v=28";
+import { isQaTask, qaStatus } from "./qa.js?v=29";
+import { finished } from "./player.js?v=29";
 
 const KEY = "rj2-eval-21-v1";
 const SESSION = "rj2-eval-21-user";

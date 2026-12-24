@@ -1,7 +1,7 @@
 import {language} from './i18n.js?v=8'
-import {tr} from './lang.js?v=28'
+import {tr} from './lang.js?v=29'
 export {tr}
-import {spatialReady,spatialText} from './spatial.js?v=28'
+import {spatialReady,spatialText} from './spatial.js?v=29'
 const collect=rows=>rows.map(([id,zh,en,hint,hintEn])=>({id,label:tr(zh,en),criterion:tr(hint,hintEn)}))
 export const legacyPhysics=collect([
  ['integrity','操作主体的结构稳定吗？','Does the actor keep its structure?','手指、连杆或夹爪是否变形、增减或断开。','Check for warped, missing or extra fingers, joints or links.'],
@@ -74,7 +74,7 @@ export function missing(q,a){
   if(failed(f?.type)&&(!f.timing || f.timing==='visible'&&(!Number.isFinite(f.onset)||f.onset<f.start||f.onset>f.end)))n++
   const scheme=schemes(q.id)
   if(q.id==='physics'&&a?.value&&f?.type!=='unknown'&&((Number(a.value)<5&&f?.type==='none')||(Number(a.value)===5&&failed(f?.type))))n++
-  if(!scheme.types[f?.type]||failed(f.type)&&(!scheme.effects[f.impact]||!evidenceOK(f,q.seconds)||!scheme.results[f.result]||retry(f.result)&&(!evidenceOK(f.after,q.seconds)||!later(f))))n++
+  if(!scheme.types[f?.type]||failed(f.type)&&(!scheme.effects[f.impact]||!evidenceOK(f,q.seconds)||retry(f.result)&&(!evidenceOK(f.after,q.seconds)||!later(f))))n++
  }
  return n
 }
@@ -109,7 +109,7 @@ export function records(tasks,rows){
      const t=f.type==='none'?'na':f.timing||'unknown'
      items.push({...common,category:'temporal_localization',question_id:pa?'physics_onset':'failure_onset',question:pa?tr('何时首次出现物理异常？','When is the first physical violation visible?'):tr('最早何时能看出执行偏离目标？','When is the first deviation visible?'),choice:t,answer:t==='visible'?f.onset+' s · '+describe(f):t==='na'?noEvent(q.id):temporalLabels[t],onset_s:t==='visible'?f.onset:null,evidence:failed(f.type)?{start:f.start,end:f.end,view:f.view,object:f.object,text:f.text}:null})
     }
-    items.push({...common,category:'failure_understanding',impact:f.impact||null,question_id:pa?'physics_recovery':'failure_recovery',question:pa?tr('发生了哪种物理异常？后来是否恢复物理一致性？','What physical violation occurred and was consistency restored?'):tr('首次失败在哪里？同局中是否恢复？','Where did execution first fail and did it recover?'),choice:f.type,answer:recoveryText(f,q.id),recovery_evidence:f.after||null,recovery:f.result||'na',evidence:failed(f.type)?f:null})
+    items.push({...common,category:'failure_understanding',impact:f.impact||null,question_id:pa?'physics_recovery':'failure_recovery',question:pa?tr('画面中出现了什么物理异常？','What physical violation occurred?'):tr('任务在哪一步失败？','Where did execution first fail?'),choice:f.type,answer:recoveryText(f,q.id),recovery_evidence:f.after||null,recovery:f.result||null,evidence:failed(f.type)?f:null})
    }
    return items
   })

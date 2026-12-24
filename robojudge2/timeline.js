@@ -1,4 +1,4 @@
-import {tr} from './lang.js?v=28'
+import {tr} from './lang.js?v=29'
 export function addTimeline(root,player,card,axis){
  const host=root.querySelector('.media-panel'),video=host.querySelector('video')
  const bar=document.createElement('div')

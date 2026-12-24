@@ -19,10 +19,10 @@ export const demos={
  physics:normal('铃铛始终由桌面支撑，夹爪与铃钮分开后独立抬高。未见结构或接触异常。'),
  instruction:ia({},'2.0 秒起夹爪向上离开，金铃没有被带起，至片尾没有补救。',{action:bell,end_state:bell,coverage:bell},
  {...segment,start:2,end:4.8,phase:'lift',object:'金铃',target:'夹爪尖端',goal:'lift',observed:'apart',cue:'multi',lateral:'aligned',height:'below',note:'金铃在夹爪下方，画面中略偏右。两视角均未显示金铃随夹爪上升。',frame:frame(2.5,[[.512,.46],[.502,.30]],624,352)},
- {...bell,type:'miss',timing:'visible',onset:2,impact:'blocked',result:'no_retry'})}},
+ {...bell,type:'miss',timing:'visible',onset:2,impact:'blocked',result:null})}},
  moka:{name:'摩卡壶与错放',seconds:7.0625,fps:16,views:['main'],prompt:'Turn on the stove and put the moka pot on it.',expected:'炉灶已开启，摩卡壶放在炉盘上。',summary:'锅柄是否连续？炉盘上放的是哪一个容器？',answers:{
  physics:{value:'2',reason:'约 1.75 秒，锅身姿态变化很小，短柄却由右侧变到左侧，两侧一度都有黑色突起。2.25 秒后锅的轮廓趋稳。',subscores:{integrity:1,persistence:0,interaction_realism:1},details:{},failure:{...ev(1.5,2.25,'大锅和黑色短柄','锅柄在左右两侧交替出现，外形缺乏连续性。'),type:'warp',timing:'visible',onset:1.75,impact:'interrupted',result:'partial',after:ev(2.25,4.25,'大锅','轮廓趋于稳定，但没有出现原来形态复原的证据。')}},
  instruction:{...ia({target:0,order:'unknown',placement:0,coverage:0},'2.0 秒可见大锅在炉盘上，右边的摩卡壶没有移动。旋钮受遮挡，开火与否无法确认。',{action:pot,target:pot,end_state:pot,coverage:pot,placement:pot},
  {...segment,start:2,end:7.0625,phase:'end',object:'摩卡壶底部',target:'炉盘中心（部分遮挡）',goal:'on',observed:'off',cue:'support',lateral:'right',height:'unknown',note:'摩卡壶仍在炉盘右侧，由桌面支撑。炉盘中心受遮挡，B 点是估计位置，需人工核实。',frame:frame(6.67,[[.53,.76],[.26,.60]],568,560)},
- {...pot,type:'wrong',timing:'visible',onset:2,impact:'blocked',result:'no_retry'}),value:'2'}}}
+ {...pot,type:'wrong',timing:'visible',onset:2,impact:'blocked',result:null}),value:'2'}}}
 }

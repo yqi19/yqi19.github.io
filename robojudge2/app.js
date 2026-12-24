@@ -1,19 +1,19 @@
-import {addTimeline} from './timeline.js?v=28'
-import {reviewSetup,reviewHeader,bindReview,confirmReview} from './review.js?v=28'
-import {sheet} from './sheet.js?v=28'
-import {coreLabels} from './criteria.js?v=28'
-import {spatialForm,bindSpatial} from './spatial.js?v=28'
-import {tr,records} from './criteria.js?v=28'
-import {diagnosticForm,bindForm} from './forms.js?v=28'
+import {addTimeline} from './timeline.js?v=29'
+import {reviewSetup,reviewHeader,bindReview,confirmReview} from './review.js?v=29'
+import {sheet} from './sheet.js?v=29'
+import {coreLabels} from './criteria.js?v=29'
+import {spatialForm,bindSpatial} from './spatial.js?v=29'
+import {tr,records} from './criteria.js?v=29'
+import {diagnosticForm,bindForm} from './forms.js?v=29'
 import { t as msg, languagePicker, bindLanguagePicker, localeURL, demoName } from "./i18n.js?v=8";
-import { isQaTask, qaStatus } from "./qa.js?v=28";
-import { qaEvidenceMarkup, qaFlowMarkup, bindQaEvidence } from "./qa-fields.js?v=28";
+import { isQaTask, qaStatus } from "./qa.js?v=29";
+import { qaEvidenceMarkup, qaFlowMarkup, bindQaEvidence } from "./qa-fields.js?v=29";
 
 (async function setup() {
-  const s = await import("./store.js?v=28");
-  const { ROUND, TASKS, TRAINING, types, taskQueue, questionOptions, issueCategories, issueText, SCORE_RUBRIC, SUBSCORE_OPTIONS, ratingComplete, axisComplete, missingSubscores, subscoreSummary } = await import("./rubric.js?v=28");
-  const { attachPlayer, finished, mediaCard } = await import("./player.js?v=28");
-  const { adminUI } = await import("./admin.js?v=28");
+  const s = await import("./store.js?v=29");
+  const { ROUND, TASKS, TRAINING, types, taskQueue, questionOptions, issueCategories, issueText, SCORE_RUBRIC, SUBSCORE_OPTIONS, ratingComplete, axisComplete, missingSubscores, subscoreSummary } = await import("./rubric.js?v=29");
+  const { attachPlayer, finished, mediaCard } = await import("./player.js?v=29");
+  const { adminUI } = await import("./admin.js?v=29");
   const app = document.querySelector("#app");
   document.querySelector(".skiplink").textContent=msg("跳到内容");
   const modal = document.querySelector("#modal");
@@ -21,7 +21,7 @@ import { qaEvidenceMarkup, qaFlowMarkup, bindQaEvidence } from "./qa-fields.js?v
   const esc = value => String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   const badge = (label, kind="") => `<span class="badge ${kind}">${esc(label)}</span>`;
   const button = (label, action, kind="") => `<button type="button" class="btn ${kind}" data-action="${action}">${esc(label)}</button>`;
-  const guideLinks = () => `<div class="action-row">${!review?`<a class="btn" href="./?review=spoon" target="_blank">${tr("查看示例","Examples")}</a>`:""}<a class="btn" href="examples.html" target="_blank">${tr("空间示例","Examples")}</a><a class="btn" href="${localeURL("./training.html")}" target="_blank" rel="noopener">${msg("培训材料")}</a></div>`;
+  const guideLinks = () => `<div class="action-row"><a class="btn" href="./RoboJudge2-Guide-ZH.mp4" target="_blank" rel="noopener">▶ ${tr("操作视频","Video guide")}</a>${!review?`<a class="btn" href="./?review=spoon" target="_blank">${tr("查看示例","Examples")}</a>`:""}<a class="btn" href="examples.html" target="_blank">${tr("空间示例","Examples")}</a><a class="btn" href="${localeURL("./training.html")}" target="_blank" rel="noopener">${msg("培训材料")}</a></div>`;
   const heading = (title, copy="", extra="") => `<div class="page-heading"><div><h1>${esc(title)}</h1>${copy?`<p class="secondary">${esc(copy)}</p>`:""}</div>${extra}</div>`;
   const videoLabel = (index, task) => task.type==="compare" ? msg("视频 ")+String.fromCharCode(65+index) : msg("视频");
   const mobile = navigator.userAgentData?.mobile || /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints>1);
@@ -199,7 +199,7 @@ import { qaEvidenceMarkup, qaFlowMarkup, bindQaEvidence } from "./qa-fields.js?v
      host.querySelectorAll('[data-tab]').forEach(el=>el.onclick=()=>{previewStep=Number(el.dataset.tab);render()})
     }
     const names=[tr('评分表','Ratings'),tr('物理 QA','Physics QA'),tr('指令 QA','Instruction QA')];
-    const next=[tr('确认物理评分','Confirm physics'),tr('确认指令评分，进入 VQA','Confirm and start VQA'),tr('继续到指令 VQA','Instruction VQA'),review?tr("核对并导出","Review & export"):preview?tr('完成预览','Finish preview'):msg('提交并继续')];
+    const next=[tr('确认物理评分','Confirm physics'),tr('确认指令评分，进入 VQA','Confirm and start VQA'),tr('继续到指令 QA','Instruction QA'),review?tr("核对并导出","Review & export"):preview?tr('完成预览','Finish preview'):msg('提交并继续')];
     const qa=isQaTask(task);
     const person = s.personFor(user);
     const queue=taskQueue(task);
@@ -423,7 +423,7 @@ import { qaEvidenceMarkup, qaFlowMarkup, bindQaEvidence } from "./qa-fields.js?v
     $("#main").innerHTML=heading(msg("培训"),"",badge(passed?msg("已通过"):msg("未做练习"),passed?"ok":""))+`<div class="panel pad stack training-start">
     <p>${tr("① 给物理合理性打 1–5 分，勾选三项诊断并写证据。自然滑落可以符合物理。","1. Annotate as you watch. A natural slip may be physically valid.")}</p>
     <p>${tr("② 看指令与预期，再给指令遵循打 1–5 分。必要动作没做算未满足，未进入的后续阶段选不适用，遮挡选看不清。","2. Compare against the instruction. Missing a required action is a miss. Unreached later stages are N/A. Use Unclear for occlusion.")}</p>
-    <p>${tr("③ 第二页最多 2 道物理 QA，第三页 3 道指令 QA，记录时间与恢复。物理恢复指运动或接触重回合理状态。任务恢复指重新完成丢失的步骤。仅在指令 VQA 标空间偏差。","3. Mark timing and recovery for both axes. Physical recovery restores plausible interaction. Task recovery restores lost progress. Mark spatial deviations only for instruction following.")}</p>
+    <p>${tr("③ 第二页最多 2 道物理 QA，第三页 3 道指令 QA。恢复片段选填。物理恢复指运动或接触重回合理状态。任务恢复指重新完成丢失的步骤。仅在指令 VQA 标空间偏差。","3. Mark timing and recovery for both axes. Physical recovery restores plausible interaction. Task recovery restores lost progress. Mark spatial deviations only for instruction following.")}</p>
     <div class="action-row">${passed?button(tr("继续标注","Resume"),"begin","primary"):button(tr("开始练习 · 6 秒","Practice · 6 s"),"practice","primary")}</div>
     ${guideLinks()}</div>`;
     const btn=$("[data-action=begin]")
