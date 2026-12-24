@@ -1,0 +1,65 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RoboJudge 2 · 3D 空间标注示例</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f5f4;color:#19312e;font:16px/1.65 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif}header{background:white;border-bottom:1px solid #dce4e1}header>div,main{width:min(1240px,94%);margin:auto}header>div,nav,.line{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}header>div{height:66px}header b{font-size:20px;letter-spacing:-.5px}a{color:#0b6558;font-weight:600;text-underline-offset:4px}h1{font-size:clamp(26px,3vw,38px);letter-spacing:-1px;margin:26px 0 4px}h2{font-size:21px;line-height:1.35;margin:6px 0 10px}p{margin:5px 0 12px}small,.sub{color:#506864;font-size:14px}nav{gap:8px;justify-content:start;margin:21px 0 16px}button,select{font:inherit;font-size:14px;font-weight:550;cursor:pointer;border:1px solid #cddbd6;color:#25443f;background:white;padding:9px 14px;border-radius:8px}button.on,.primary{background:#175d52;color:white;border-color:#175d52}button:hover{outline:2px solid #8dbcb3}article{display:grid;grid-template-columns:1.28fr 1fr;gap:20px;align-items:start}section{background:white;border-radius:16px;border:1px solid #d8e2df;padding:20px;min-width:0}.screen{position:relative;width:100%;overflow:hidden;border-radius:10px;background:#12221f}.screen img,video{width:100%;display:block}video{max-height:54vh}button:disabled{opacity:.5}.screen img{cursor:crosshair}.pin{pointer-events:none;position:absolute;display:grid;place-items:center;transform:translate(-50%,-50%);width:24px;height:24px;font:bold 13px sans-serif;color:white;border-radius:50%;background:#b54222;box-shadow:0 0 0 2px white,0 2px 7px #152c2d88}.b{background:#00695e}.line{justify-content:flex-start;margin:0 0 14px}.bottom{margin-top:12px;margin-bottom:0}.marker{color:#aa3c1d;font-weight:650}.ref{color:#026d5e;font-weight:650}.view{border-top:1px solid #e0e7e5;margin-top:16px;padding:16px 0 8px}.pill{display:inline-block;background:#e0f1eb;color:#196453;font-weight:650;font-size:13px;letter-spacing:1px;padding:4px 10px;border-radius:6px}dl{display:grid;grid-template-columns:88px 1fr;gap:8px;font-size:15px}dt{color:#63736e}dd{margin:0;font-weight:550}.answer{border-left:3px solid #287b69;background:#edf6f2;padding:14px;font-size:16px;margin-top:14px}footer{margin:16px 0 40px;color:#506864;font-size:14px}.stack{display:grid;gap:6px}textarea{font:inherit;width:100%;padding:10px;border:1px solid #cddbd6;border-radius:8px}details{margin:12px 0 0}summary{cursor:pointer;color:#175d52;font-weight:600}#editmode{background:#ffeed6;color:#834917;padding:7px 12px;border-radius:6px} [hidden]{display:none!important}@media(max-width:850px){article{grid-template-columns:1fr}section{padding:14px}header>div{height:auto;padding:12px 0}nav button{flex:1 0 40%}}
+.example-ratings{border-top:1px solid #dfe9e6;margin-top:14px;padding-top:14px}.example-ratings h3{font-size:16px;margin:5px 0}.example-ratings label{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:9px 0;font-size:14px}.example-ratings select{max-width:52%;padding:7px}.vg{margin-top:10px;padding-top:10px;border-top:1px solid #dce8e4}.vg summary{font-size:15px}.vg p{font-size:15px;margin:7px 0 2px}
+</style>
+<header><div><b>RoboJudge 2　<small>空间标注练习</small></b><a id="go" href="index.html">进入单视频评估 →</a></div></header>
+<main><h1>两项独立评分，逐问标出证据</h1><p class="sub">正式评估先看整局打分，再回答物理和指令问题。这里用短片练习。红点 A 标出实际位置，绿点 B 标出参照位置。三维关系由你观察判断。</p>
+<nav id="tabs"></nav><article><section><div class="line"><button class="on" id="still">关键帧</button><button id="movie">▶ 播放片段</button><small id="times"></small></div>
+<div class="screen" id="screen"><img id="frame" alt="可点击的标注关键帧" draggable="false"><div id="pins"></div><video id="clip" muted playsinline controls hidden></video></div>
+<div id="keytools"><div class="line bottom"><span class="marker" id="actual"></span><span class="ref" id="target"></span></div>
+<div class="line bottom"><button id="redo">重新标两点</button><button id="reset">恢复示例</button><small id="editmode" hidden></small></div>
+<p class="sub" id="note"></p></div>
+<div class="example-ratings"><h3>RoboJudge · 1–5 分试评</h3>
+<small>仅练习评分方式。片段不能代替整局评分。</small>
+<label>物理合理性<select id="pf"><option value="">请选择</option><option value="1">1　全程严重异常</option><option value="2">2　有严重异常</option><option value="3">3　局部明显异常</option><option value="4">4　仅有轻微异常</option><option value="5">5　无可见异常</option></select></label>
+<label>指令遵循<select id="ia"><option value="">请选择</option><option value="1">1　没做这件事</option><option value="2">2　重大偏差</option><option value="3">3　部分完成</option><option value="4">4　差一个小细节</option><option value="5">5　做成了</option></select></label></div></section>
+<section id="details"></section></article>
+<footer>4 个片段来自 <a href="https://huggingface.co/datasets/juyil/coding-agent-paired-rollouts">Coding Agent Paired Rollouts</a> 中的 3 条独立轨迹，与 100 条试标素材隔离。时间使用原视频时钟。示范为人工视觉判断，点位只记录二维图像位置。<br>页面练习不会提交为正式答案。设计参考 <a href="https://bowen-yan-research.github.io/papers/vla-fault-recovery/">VLA-FixBench</a>。</footer></main>
+<script>
+const data=[
+{key:'offset',title:'横向错位',task:'把勺子放在蓝毛巾上',start:5.8,end:8.8,t:7.4,points:[[.63,.28],[.344,.33]],labels:['夹爪末端','勺柄'],q:'夹爪移动到毛巾上方时，勺子也跟着移动了吗？',phase:'搬运尝试',relation:'夹爪应夹住勺子并带它移动',axes:['偏右','看不清','看不清'],contact:'夹爪与勺柄已分离',answer:'7.4 秒，夹爪在毛巾一侧，勺子仍在桌面左边。两者没有一起移动。不能仅凭这帧判断之前是抓空还是滑脱。',why:'参照物选勺柄，检查夹爪有没有带上勺子。这里没有把夹爪到毛巾的距离当成抓取误差。'},
+{key:'lift',title:'高度与接触',task:'拿起金色铃铛',start:14.4,end:19.2,t:17.2,points:[[.499,.306],[.513,.411]],labels:['夹爪末端','铃铛顶部'],q:'夹爪抬高时，铃铛是否离开了桌面？',phase:'提起',relation:'夹爪应保持夹持，铃铛随夹爪离桌',axes:['大致对齐','看不清','在上方'],contact:'夹爪与铃铛已分离',answer:'17.2 秒，夹爪已向上离开，铃铛仍由桌面支撑。主视角能看到上下间隙，腕部视角能辅助确认铃铛没有随夹爪移动。',why:'播放时左侧是主视角，右侧是腕部视角。关键帧只在主视角标点。夹爪高于铃铛不代表铃铛已被拿起。'},
+{key:'slip',title:'落点偏离',task:'把勺子放在蓝毛巾上',start:8.8,end:12.6,t:11,points:[[.462,.322],[.565,.439]],labels:['勺柄','蓝毛巾中心'],q:'松开后，勺子由蓝毛巾支撑吗？',phase:'搬运中失去夹持',relation:'勺子应放在毛巾上，由毛巾支撑',axes:['偏左','看不清','接近支撑面'],contact:'勺子落在桌上，未落到毛巾上',answer:'10.4 秒勺子还随夹爪抬起，10.6 秒已与夹爪分离。11.0 秒勺柄在毛巾左侧，勺子落回桌面。下落本身符合重力，放置目标尚未完成。',why:'画面里在左上方，不能据此直接判断离镜头更远。把前后关系留为看不清。'},
+{key:'retry',title:'恢复与终态',task:'把勺子放在蓝毛巾上',start:15.4,end:20.2,t:19.8,points:[[.449,.104],[.565,.439]],labels:['勺柄','蓝毛巾中心'],q:'重试后恢复了哪个步骤？最终有没有放好？',phase:'同一局重新抓取',relation:'重新夹住属于局部恢复，放到毛巾上才完成任务',axes:['偏左','看不清','在上方'],contact:'勺子仍在夹爪中，未由毛巾支撑',answer:'这是上一段的后续。约 19.4–19.8 秒，勺子再次被提起，抓取已经恢复。片尾勺子仍被夹持，未完成放置。',why:'上一段和本段来自同一条连续轨迹。不能用另一次成功执行当作当前失败的恢复证据。'}]
+const feedback={
+ offset:['夹爪离开后勺子是否无接触跟随？','没有。夹爪移走，勺子仍留在桌面。','7.4 秒可确认二者分离。这个片段没有显示第一次失去夹持的时刻。','当前未带起勺子，不能只凭这段区分空抓或滑脱。'],
+ lift:['没有夹持时铃铛有支撑吗？','有。铃铛仍停在桌面，没有跟着夹爪悬空。','17.2 秒主视角能看见夹爪末端与铃铛之间的间隙。','提起步骤没有完成。不能从分离后的画面推断夹持力不足。'],
+ slip:['勺子失去夹持后，运动符合重力吗？','可见勺子向下落回桌面。没有放到毛巾上会影响指令评分，正常下落本身不扣物理分。','10.4 秒仍被夹持，10.6 秒已脱离。首次可见偏差记为 10.6 秒，实际脱离发生在两帧之间。','搬运阶段失去夹持。后续重新抓起见第 4 段。'],
+ retry:['勺子再次升起时能否看见夹持？','能。夹爪闭合后勺子随夹爪上升，可见夹持支撑。','19.4–19.8 秒可以确认勺子再次离开桌面。','抓取步骤恢复，但片尾仍在夹爪中，尚未由毛巾支撑。']
+}
+const $=id=>document.getElementById(id)
+let current,pts,editing=false
+function markers(){
+ $('pins').innerHTML=pts.map(([x,y],i)=>'<span class="pin '+(i?'b':'')+'" style="left:'+100*x+'%;top:'+100*y+'%">'+(i?'B':'A')+'</span>').join('')
+ $('editmode').hidden=!editing
+ $('editmode').textContent=pts.length?'请点 B · '+current.labels[1]:'请点 A · '+current.labels[0]
+}
+function still(){ $('clip').pause();$('clip').hidden=true;$('frame').hidden=$('pins').hidden=$('keytools').hidden=false;$('movie').className='';$('still').className='on' }
+function pick(i){
+ current=data[i];const d=current;$('pf').value='';$('ia').value='';editing=false;pts=d.points.slice();still()
+ $('tabs').innerHTML=data.map((v,j)=>'<button class="'+(i===j?'on':'')+'" onclick="pick('+j+')">0'+(j+1)+'　'+v.title+'</button>').join('')
+ $('frame').src='examples/'+d.key+'.jpg';$('clip').src='examples/'+d.key+'.mp4'
+ $('times').textContent=d.start.toFixed(1)+'–'+d.end.toFixed(1)+' s　关键帧 '+d.t.toFixed(1)+' s'
+ $('actual').textContent='A　'+d.labels[0];$('target').textContent='B　'+d.labels[1];$('note').textContent=d.why
+ $('details').innerHTML='<span class="pill">指令跟随　/　3D 空间关系</span><h2>'+d.task+'</h2><p class="sub">'+d.relation+'</p><div class="view"><b>Q　'+d.q+'</b></div><dl><dt>动作阶段</dt><dd>'+d.phase+'</dd><dt>左右关系</dt><dd>'+d.axes[0]+'</dd><dt>前后关系</dt><dd>'+d.axes[1]+'</dd><dt>高度关系</dt><dd>'+d.axes[2]+'</dd><dt>接触状态</dt><dd>'+d.contact+'</dd></dl><div class="answer"><b>示范答案</b><br>'+d.answer+'</div><details><summary>自己试标这段</summary><div class="stack"><small>重新标两点后，在下方写自己的判断。看不清的轴可保留未知。</small>'+[['左右','偏左','大致对齐','偏右'],['前后','更近','同深度','更远'],['高度','更低','同高度','更高']].map(row=>'<label>'+row[0]+'　<select><option>看不清</option>'+row.slice(1).map(v=>'<option>'+v+'</option>').join('')+'</select></label>').join('')+'<textarea placeholder="在第几秒，什么物体相对什么目标偏在哪里？最终是否恢复？"></textarea><button class="primary" onclick="saveExample()">导出我的练习</button></div></details>'
+ const words=feedback[d.key]
+ const practice=$('details').querySelector('details')
+ const extra=document.createElement('div')
+ extra.innerHTML=[['物理合理性 · '+words[0],words[1]],['时间定位 · 哪一帧能证明判断？',words[2]],['失败与恢复 · 哪个步骤没做成？',words[3]]].map(([q,a],j)=>'<details class="vg" '+(!j?'open':'')+'><summary>'+q+'</summary><p>'+a+'</p></details>').join('')
+ practice.before(extra)
+ markers();history.replaceState(null,'','#'+d.key)
+}
+function saveExample(){
+ if(pts.length!==2){alert('请先标出两点。');return}
+ let obj={example:current.key,practice_only:true,physics_plausibility_score:Number($('pf').value)||null,instruction_following_score:Number($('ia').value)||null,start:current.start,end:current.end,frame_s:current.t,points:pts,axes:Array.from(document.querySelectorAll('#details select'),s=>s.value),text:document.querySelector('textarea').value}
+ let link=document.createElement('a');link.href=URL.createObjectURL(new Blob([JSON.stringify(obj,null,2)],{type:'application/json'}));link.download=current.key+'.json';link.click()
+}
+$('movie').onclick=()=>{$('frame').hidden=$('pins').hidden=$('keytools').hidden=true;$('clip').hidden=false;$('clip').currentTime=0;$('clip').play();$('movie').className='on';$('still').className=''}
+$('still').onclick=still
+$('redo').onclick=()=>{editing=true;pts=[];markers()}
+$('reset').onclick=()=>{editing=false;pts=current.points.slice();markers()}
+$('frame').onclick=e=>{if(!editing)return;let b=$('frame').getBoundingClientRect();pts.push([(e.clientX-b.left)/b.width,(e.clientY-b.top)/b.height]);if(pts.length===2)editing=false;markers()}
+pick(Math.max(0,data.findIndex(d=>'#'+d.key===location.hash)))
+</script></html>
